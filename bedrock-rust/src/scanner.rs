@@ -19,7 +19,7 @@ enum PreProcesses {
     },
     Label {
         hash: u64,
-        line: usize,
+        index: usize,
     },
 }
 
@@ -139,6 +139,7 @@ fn preprocess_lines(
                     cmd_name_end += 1;
                 }
             }
+            _ => {}
         }
     }
 
@@ -173,9 +174,12 @@ fn finalize_line(
 ) -> Result<(), BuildError> {
     if pre_proccess {
         if !str_preproc.is_empty() {
-            parse_preprocess_line(str_preproc, pre_proccess_cmds, line_number).map_err(|err|
-                err.at_line(line_number)
-            )?;
+            parse_preprocess_line(
+                str_preproc,
+                pre_proccess_cmds,
+                line_number,
+                instructions.len()
+            ).map_err(|err| err.at_line(line_number))?;
         }
         instructions.push(Instruction::Pass);
     } else if !str_line.is_empty() {
@@ -192,7 +196,8 @@ fn finalize_line(
 fn parse_preprocess_line(
     str_preproc: &Vec<String>,
     pre_proccess_cmds: &mut Vec<PreProcesses>,
-    line_number: usize
+    line_number: usize,
+    instruction_index: usize
 ) -> Result<(), BuildError> {
     let cmd = str_preproc.get(0).ok_or(BuildError::InvalidOrMissingParameter)?.as_str();
 
@@ -235,7 +240,7 @@ fn parse_preprocess_line(
             let hash = hash_string_vm(&name);
             pre_proccess_cmds.push(PreProcesses::Label {
                 hash,
-                line: line_number,
+                index: instruction_index,
             });
             Ok(())
         }
@@ -260,8 +265,8 @@ fn apply_preprocess_cmds(
                 }
                 vm.vi_ram.insert(hash_string_vm(name), buff);
             }
-            PreProcesses::Label { hash, line } => {
-                label_indexs.insert(*hash, *line);
+            PreProcesses::Label { hash, index } => {
+                label_indexs.insert(*hash, *index);
             }
         }
     }
@@ -1189,6 +1194,22 @@ mod tests {
         let key = hash_string_vm("s1");
         let bytes = vm.vi_ram.get(&key).expect("preprocessed string should exist");
         assert_eq!(bytes, b"hello world");
+    }
+
+    #[test]
+    fn label_indices_ignore_blank_lines() {
+        let source = "\n\n:label start\nmov r1 42\nhalt\n";
+        let text = source.chars().collect::<Vec<char>>();
+        let global = GlobalState::new_shared();
+
+        let (mut vm, instructions, label_indexs) = construct_from_text(3, global, &text)
+            .expect("scanner should parse");
+
+        assert_eq!(instructions.len(), 3);
+        assert_eq!(label_indexs.get(&hash_string_vm("start")), Some(&0));
+
+        vm.run(&instructions, &label_indexs, 0).expect("program should run");
+        assert_eq!(vm.reg[1], 42);
     }
 
     #[test]

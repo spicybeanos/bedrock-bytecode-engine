@@ -28,7 +28,7 @@ pub fn write_u64(data: &mut [u8], offset: usize, value: u64) {
 
 pub fn read_string(data: &[u8], offset: usize, len: usize) -> String {
     let bytes = &data[offset..offset + len];
-    String::from_utf8(bytes.to_vec()).unwrap()
+    String::from_utf8_lossy(bytes).into_owned()
 }
 pub fn write_string(data: &mut [u8], offset: usize, s: &str) {
     let bytes = s.as_bytes();

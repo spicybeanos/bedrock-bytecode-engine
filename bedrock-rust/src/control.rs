@@ -38,11 +38,10 @@ impl VM {
     pub fn call(&mut self, jmp_hash: u64, label_indexs: &HashMap<u64, usize>) -> Result<u64, RuntimeError> {
         let pc: usize = *label_indexs.get(&jmp_hash).ok_or(RuntimeError::InvalidJumpHash)?;
 
-        self.call_stack.push(self.pc);
-
         if self.call_stack.len() >= MAX_STACK_SIZE {
             return Err(RuntimeError::CallStackOverflow);
         }
+        self.call_stack.push(self.pc);
 
         self.pc = pc;
         Ok(pc as u64)
@@ -54,10 +53,10 @@ impl VM {
     }
     pub fn push(&mut self, value_p: InstrParam) -> Result<u64, RuntimeError> {
         let value = self.resolve_param(&value_p);
-        self.stack.push(value);
         if self.stack.len() >= MAX_STACK_SIZE {
             return Err(RuntimeError::StackOverflow);
         }
+        self.stack.push(value);
         Ok(value)
     }
     pub fn pop(&mut self, r: u8) -> Result<u64, RuntimeError> {

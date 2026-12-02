@@ -15,4 +15,12 @@ namespace BedrockBytecodeEngine
             ErrorMessage = errorMessage;
         }
     }
+    public class Faulted: IVMState
+    {
+        public RuntimeError Error { get; private set; }
+        public Faulted(RuntimeError error)
+        {
+            Error = error;
+        }
+    }
 }

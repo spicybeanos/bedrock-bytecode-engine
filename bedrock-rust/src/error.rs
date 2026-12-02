@@ -1,3 +1,4 @@
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RuntimeError {
     UnkownSyscallHash,
     InvalidAddress,
@@ -9,6 +10,10 @@ pub enum RuntimeError {
     EmptyStack,
     CallStackOverflow,
     StackOverflow,
+
+    DivByZero,
+    AllocationTooLarge,
+    UnsupportedInstruction,
 
     Panic(u64, String),
 }

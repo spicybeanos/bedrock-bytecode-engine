@@ -1,3 +1,4 @@
+use crate::error::RuntimeError;
 use crate::vm::{InstrParam, VM};
 
 impl VM {
@@ -6,7 +7,7 @@ impl VM {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
-        self.reg[r as usize] += val;
+        self.reg[r as usize] = self.reg[r as usize].wrapping_add(val);
         return self.reg[r as usize];
     }
     pub fn fadd(&mut self, r: u8, v2: &InstrParam) -> u64 {
@@ -33,7 +34,7 @@ impl VM {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
-        self.reg[r as usize] -= val;
+        self.reg[r as usize] = self.reg[r as usize].wrapping_sub(val);
         return self.reg[r as usize];
     }
     pub fn fsub(&mut self, r: u8, v2: &InstrParam) -> u64 {
@@ -51,7 +52,7 @@ impl VM {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
-        self.reg[r as usize] *= val;
+        self.reg[r as usize] = self.reg[r as usize].wrapping_mul(val);
         return self.reg[r as usize];
     }
     pub fn fmult(&mut self, r: u8, v2: &InstrParam) -> u64 {
@@ -64,13 +65,16 @@ impl VM {
         return self.reg[r as usize];
     }
 
-    pub fn div(&mut self, r: u8, v2: &InstrParam) -> u64 {
+    pub fn div(&mut self, r: u8, v2: &InstrParam) -> Result<u64, RuntimeError> {
         let val = match v2 {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
+        if val == 0 {
+            return Err(RuntimeError::DivByZero);
+        }
         self.reg[r as usize] /= val;
-        return self.reg[r as usize];
+        return Ok(self.reg[r as usize]);
     }
     pub fn fdiv(&mut self, r: u8, v2: &InstrParam) -> u64 {
         let val = match v2 {
@@ -100,13 +104,16 @@ impl VM {
         return self.reg[r as usize];
     }
 
-    pub fn modulous(&mut self, r: u8, v2: &InstrParam) -> u64 {
+    pub fn modulous(&mut self, r: u8, v2: &InstrParam) -> Result<u64, RuntimeError> {
         let val = match v2 {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
+        if val == 0 {
+            return Err(RuntimeError::DivByZero);
+        }
         self.reg[r as usize] %= val;
-        return self.reg[r as usize];
+        return Ok(self.reg[r as usize]);
     }
     pub fn fmodulous(&mut self, r: u8, v2: &InstrParam) -> u64 {
         let val = match v2 {
@@ -123,7 +130,11 @@ impl VM {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
-        self.reg[r as usize] <<= val;
+        self.reg[r as usize] = if val >= 64 {
+            0
+        } else {
+            self.reg[r as usize] << (val as u32)
+        };
         return self.reg[r as usize];
     }
     pub fn rshift(&mut self, r: u8, v2: &InstrParam) -> u64 {
@@ -131,7 +142,11 @@ impl VM {
             InstrParam::Register(r2) => self.reg[*r2 as usize],
             InstrParam::Value(v) => *v,
         };
-        self.reg[r as usize] >>= val;
+        self.reg[r as usize] = if val >= 64 {
+            0
+        } else {
+            self.reg[r as usize] >> (val as u32)
+        };
         return self.reg[r as usize];
     }
 

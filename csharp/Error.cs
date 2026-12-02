@@ -23,6 +23,9 @@ namespace BedrockBytecodeEngine
         EmptyStack,
         CallStackOverflow,
         StackOverflow,
+        DivByZero,
+        AllocationTooLarge,
+        UnsupportedInstruction,
         Panicked
     }
 
@@ -74,6 +77,9 @@ namespace BedrockBytecodeEngine
                 RuntimeError.EmptyStack => "empty stack",
                 RuntimeError.CallStackOverflow => "call stack overflow",
                 RuntimeError.StackOverflow => "stack overflow",
+                RuntimeError.DivByZero => "division by zero",
+                RuntimeError.AllocationTooLarge => "allocation too large",
+                RuntimeError.UnsupportedInstruction => "unsupported instruction",
                 RuntimeError.Panicked => "panicked",
                 _ => "unknown error"
             };

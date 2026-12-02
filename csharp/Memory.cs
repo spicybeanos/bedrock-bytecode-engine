@@ -5,6 +5,8 @@ namespace BedrockBytecodeEngine
 {
     public class Memory
     {
+        internal const ulong MaxAllocSize = 16UL * 1024 * 1024;
+
         internal static void mov(byte r,VM vm,ulong[] Reg, InstrParam v2)
         {
             Reg[r] = VM.ResolveParam_reg(v2, Reg);
@@ -13,32 +15,32 @@ namespace BedrockBytecodeEngine
         internal static void read(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.ViRam.TryGetValue(addr, out byte[] buff))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
-            if (k >= buff.Length)
+            if (k >= (ulong)buff.Length)
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
 
-            Reg[r] = buff[k];
+            Reg[r] = buff[(int)k];
         }
 
         internal static void write(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.ViRam.TryGetValue(addr, out byte[] buff))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
-            if (k >= buff.Length)
+            if (k >= (ulong)buff.Length)
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
-            buff[k] = (byte)(Reg[r] & 0xFF);
+            buff[(int)k] = (byte)(Reg[r] & 0xFF);
         }
 
         internal static void check(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.ViRam.TryGetValue(addr, out byte[] buff))
             {
@@ -46,7 +48,7 @@ namespace BedrockBytecodeEngine
                 return;
             }
 
-            if (k < buff.Length)
+            if (k < (ulong)buff.Length)
             {
                 Reg[r] = 1;
             }
@@ -59,6 +61,8 @@ namespace BedrockBytecodeEngine
         internal static void alloc(byte r,VM vm,ulong[] Reg, InstrParam sizeP)
         {
             ulong size = VM.ResolveParam_reg(sizeP, Reg);
+            if (size > MaxAllocSize)
+                throw new RuntimeErrorException(RuntimeError.AllocationTooLarge);
             ulong handle = Utils.HashU64Vm(vm.nextHandle++);
             vm.ViRam[handle] = new byte[size];
             Reg[r] = handle;
@@ -68,6 +72,9 @@ namespace BedrockBytecodeEngine
         {
             ulong handle = Reg[r];
             ulong newSize = VM.ResolveParam_reg(sizeP, Reg);
+
+            if (newSize > MaxAllocSize)
+                throw new RuntimeErrorException(RuntimeError.AllocationTooLarge);
 
             if (!vm.ViRam.TryGetValue(handle, out byte[] oldBuff))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
@@ -98,34 +105,36 @@ namespace BedrockBytecodeEngine
         internal static void readw(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.ViRam.TryGetValue(addr, out byte[] buff))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
-            if (k + 8 > buff.Length)
+            if ((ulong)buff.Length < 8 || k > (ulong)(buff.Length - 8))
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
 
-            Reg[r] = BitConverter.ToUInt64(buff, k);
+            Reg[r] = BitConverter.ToUInt64(buff, (int)k);
         }
 
         internal static void writew(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.ViRam.TryGetValue(addr, out byte[] buff))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
-            if (k + 8 > buff.Length)
+            if ((ulong)buff.Length < 8 || k > (ulong)(buff.Length - 8))
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
 
             byte[] valBytes = BitConverter.GetBytes(Reg[r]);
-            Array.Copy(valBytes, 0, buff, k, 8);
+            Array.Copy(valBytes, 0, buff, (int)k, 8);
         }
 
         // Memory Operations (Persistent)
         internal static void palloc(byte r,VM vm,ulong[] Reg, InstrParam sizeP)
         {
             ulong size = VM.ResolveParam_reg(sizeP, Reg);
+            if (size > MaxAllocSize)
+                throw new RuntimeErrorException(RuntimeError.AllocationTooLarge);
             ulong handle = Utils.HashU64Vm(vm.Global.nextGlobalHandle++);
             vm.Global.PVram[handle] = new PVramEntry(vm.Id, new byte[size]);
             Reg[r] = handle;
@@ -135,6 +144,9 @@ namespace BedrockBytecodeEngine
         {
             ulong handle = Reg[r];
             ulong newSize = VM.ResolveParam_reg(sizeP, Reg);
+
+            if (newSize > MaxAllocSize)
+                throw new RuntimeErrorException(RuntimeError.AllocationTooLarge);
 
             if (!vm.Global.PVram.TryGetValue(handle, out PVramEntry entry))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
@@ -162,7 +174,7 @@ namespace BedrockBytecodeEngine
         internal static void pcheck(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.Global.PVram.TryGetValue(addr, out PVramEntry entry))
             {
@@ -170,7 +182,7 @@ namespace BedrockBytecodeEngine
                 return;
             }
 
-            if (k < entry.Data.Length)
+            if (k < (ulong)entry.Data.Length)
             {
                 Reg[r] = 1;
             }
@@ -183,57 +195,57 @@ namespace BedrockBytecodeEngine
         internal static void pread(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.Global.PVram.TryGetValue(addr, out PVramEntry entry))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
-            if (k >= entry.Data.Length)
+            if (k >= (ulong)entry.Data.Length)
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
 
-            Reg[r] = entry.Data[k];
+            Reg[r] = entry.Data[(int)k];
         }
 
         internal static void pwrite(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.Global.PVram.TryGetValue(addr, out PVramEntry entry))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
             if (entry.OwnerId != vm.Id)
                 throw new RuntimeErrorException(RuntimeError.NotOwnerOfBuffer);
-            if (k >= entry.Data.Length)
+            if (k >= (ulong)entry.Data.Length)
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
-            entry.Data[k] = (byte)(Reg[r] & 0xFF);
+            entry.Data[(int)k] = (byte)(Reg[r] & 0xFF);
         }
 
         internal static void preadw(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.Global.PVram.TryGetValue(addr, out PVramEntry entry))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
-            if (k + 8 > entry.Data.Length)
+            if ((ulong)entry.Data.Length < 8 || k > (ulong)(entry.Data.Length - 8))
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
 
-            Reg[r] = BitConverter.ToUInt64(entry.Data, k);
+            Reg[r] = BitConverter.ToUInt64(entry.Data, (int)k);
         }
 
         internal static void pwritew(byte r,VM vm,ulong[] Reg, InstrParam addrP, InstrParam kP)
         {
             ulong addr = VM.ResolveParam_reg(addrP, Reg);
-            int k = (int)VM.ResolveParam_reg(kP, Reg);
+            ulong k = VM.ResolveParam_reg(kP, Reg);
 
             if (!vm.Global.PVram.TryGetValue(addr, out PVramEntry entry))
                 throw new RuntimeErrorException(RuntimeError.InvalidAddress);
             if (entry.OwnerId != vm.Id)
                 throw new RuntimeErrorException(RuntimeError.NotOwnerOfBuffer);
-            if (k + 8 > entry.Data.Length)
+            if ((ulong)entry.Data.Length < 8 || k > (ulong)(entry.Data.Length - 8))
                 throw new RuntimeErrorException(RuntimeError.OutOfBounds);
 
             byte[] valBytes = BitConverter.GetBytes(Reg[r]);
-            Array.Copy(valBytes, 0, entry.Data, k, 8);
+            Array.Copy(valBytes, 0, entry.Data, (int)k, 8);
         }
 
         internal static void pvlen(byte r,VM vm, InstrParam locP,ulong[] Reg)

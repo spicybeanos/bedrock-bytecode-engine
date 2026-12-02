@@ -58,6 +58,24 @@ namespace BedrockBytecodeEngine
             State = new Running();
         }
 
+        private bool CheckState()
+        {
+            switch (State)
+            {
+                case Running:
+                    return true;
+                case Halted:
+                    return false;
+                case Panicked panic:
+                    Console.WriteLine($"VM Panicked <{panic.ErrorCode}>: {panic.ErrorMessage}");
+                    throw new PanickedRuntimeException(panic.ErrorMessage, panic.ErrorCode);
+                case Faulted faulted:
+                    throw new RuntimeErrorException(faulted.Error);
+                default:
+                    return true;
+            }
+        }
+
         public ulong Run(List<Instruction> instructions, int start)
         {
             Pc = start;
@@ -65,19 +83,26 @@ namespace BedrockBytecodeEngine
 
             while (Pc < len)
             {
-                switch (State)
+                if (!CheckState())
+                    return 0;
+
+                try
                 {
-                    case Running _:
-                        break;
-                    case Halted _:
-                        return 0;
-                    case Panicked panic:
-                        Console.WriteLine($"VM Panicked <{panic.ErrorCode}>: {panic.ErrorMessage}");
-                        throw new PanickedRuntimeException(panic.ErrorMessage, panic.ErrorCode);
+                    Execute(instructions);
                 }
-                Execute(instructions);
+                catch (RuntimeErrorException ex)
+                {
+                    State = new Faulted(ex.Error);
+                    throw;
+                }
+
+                // Check after Execute so a panic/assert/halt on the last instruction is honored.
+                if (!CheckState())
+                    return 0;
             }
 
+            // Honor a stored state even when Run is called with Pc past the end.
+            CheckState();
             return 0;
         }
 
@@ -288,6 +313,11 @@ namespace BedrockBytecodeEngine
                     syscall1_impl(syscall1.Hash, syscall1.Arg, syscall1.Dest);
                     break;
 
+                case Ecall _:
+                    throw new RuntimeErrorException(RuntimeError.UnsupportedInstruction);
+                case Import _:
+                    throw new RuntimeErrorException(RuntimeError.UnsupportedInstruction);
+
                 case Halt halt:
                     State = new Halted();
                     break;
@@ -312,7 +342,7 @@ namespace BedrockBytecodeEngine
                                 msg_ = Encoding.UTF8.GetString(buff_);
                             else if (msg_addr_ != 0)
                                 msg_ = $"<invalid message address: {msg_addr_}>";
-                            State = new Panicked(1, $"Assertion Failed: {msg_}");
+                            State = new Panicked(assert.Code, $"Assertion Failed: {msg_}");
                         }
                         break;
                     }
@@ -356,6 +386,8 @@ namespace BedrockBytecodeEngine
                     {
                         if (!ViRam.TryGetValue(handleAddr, out byte[] buff))
                             throw new RuntimeErrorException(RuntimeError.InvalidAddress);
+                        if (buff.Length < 8)
+                            throw new RuntimeErrorException(RuntimeError.OutOfBounds);
                         string text = BitConverter.ToUInt64(buff, 0).ToString(CultureInfo.InvariantCulture);
                         Utils.WriteBufferBytes(this, destAddr, Encoding.UTF8.GetBytes(text));
                         break;
@@ -365,6 +397,8 @@ namespace BedrockBytecodeEngine
                     {
                         if (!ViRam.TryGetValue(handleAddr, out byte[] buff))
                             throw new RuntimeErrorException(RuntimeError.InvalidAddress);
+                        if (buff.Length < 8)
+                            throw new RuntimeErrorException(RuntimeError.OutOfBounds);
                         string text = BitConverter.ToInt64(buff, 0).ToString(CultureInfo.InvariantCulture);
                         Utils.WriteBufferBytes(this, destAddr, Encoding.UTF8.GetBytes(text));
                         break;
@@ -374,6 +408,8 @@ namespace BedrockBytecodeEngine
                     {
                         if (!ViRam.TryGetValue(handleAddr, out byte[] buff))
                             throw new RuntimeErrorException(RuntimeError.InvalidAddress);
+                        if (buff.Length < 8)
+                            throw new RuntimeErrorException(RuntimeError.OutOfBounds);
                         string text = BitConverter.ToDouble(buff, 0).ToString(CultureInfo.InvariantCulture);
                         Utils.WriteBufferBytes(this, destAddr, Encoding.UTF8.GetBytes(text));
                         break;

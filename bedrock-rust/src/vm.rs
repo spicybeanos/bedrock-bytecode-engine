@@ -357,6 +357,18 @@ impl VM {
             state: vm_state::VMState::Running,
         })
     }
+    fn check_state(&self) -> Result<bool, RuntimeError> {
+        match &self.state {
+            VMState::Running => Ok(true),
+            VMState::Halted => Ok(false),
+            VMState::Panicked(code, msg) => {
+                println!("VM Panicked <{}>: {}", code, msg);
+                Err(RuntimeError::Panic(*code, msg.clone()))
+            }
+            VMState::Faulted(err) => Err(err.clone()),
+        }
+    }
+
     pub fn run(
         &mut self,
         instr: &Vec<Instruction>,
@@ -367,20 +379,21 @@ impl VM {
         let len = instr.len();
 
         while self.pc < len {
-            match &self.state {
-                VMState::Running => (),
-                VMState::Halted => {
-                    return Ok(0);
-                }
-                VMState::Panicked(ref code, msg) => {
-                    println!("VM Panicked <{}>: {}", code, &msg);
-                    let m = msg.to_owned();
-                    return Err(RuntimeError::Panic(*code, m));
-                }
+            if !self.check_state()? {
+                return Ok(0);
             }
-            self.execute(instr, &label_indexs)?;
+            if let Err(err) = self.execute(instr, &label_indexs) {
+                self.state = VMState::Faulted(err.clone());
+                return Err(err);
+            }
+            // Check after execute so a panic/assert/halt on the last instruction is honored.
+            if !self.check_state()? {
+                return Ok(0);
+            }
         }
 
+        // Honor a stored state even when run() is called with the pc past the end.
+        self.check_state()?;
         return Ok(0);
     }
     pub fn execute(
@@ -399,9 +412,9 @@ impl VM {
             Instruction::Fsub(r, v2) => Ok(self.fsub(*r, v2)),
             Instruction::Mult(r, v2) => Ok(self.mult(*r, v2)),
             Instruction::Fmult(r, v2) => Ok(self.fmult(*r, v2)),
-            Instruction::Div(r, v2) => Ok(self.div(*r, v2)),
+            Instruction::Div(r, v2) => self.div(*r, v2),
             Instruction::Fdiv(r, v2) => Ok(self.fdiv(*r, v2)),
-            Instruction::Mod(r, v2) => Ok(self.modulous(*r, v2)),
+            Instruction::Mod(r, v2) => self.modulous(*r, v2),
             Instruction::Fmod(r, v2) => Ok(self.fmodulous(*r, v2)),
             Instruction::Lshift(r, v2) => Ok(self.lshift(*r, v2)),
             Instruction::Rshift(r, v2) => Ok(self.rshift(*r, v2)),
@@ -435,14 +448,14 @@ impl VM {
             Instruction::Read(r, addr, k) => self.read(*r, addr, k),
             Instruction::Write(r, addr, k) => self.write(*r, addr, k),
             Instruction::Check(r, addr, k) => self.check(*r, addr, k),
-            Instruction::Alloc(r, size) => Ok(self.alloc(*r, size)),
+            Instruction::Alloc(r, size) => self.alloc(*r, size),
             Instruction::Realloc(r, size) => self.realloc(*r, size),
             Instruction::Free(addr) => self.free(addr),
             Instruction::Vlen(r, loc) => Ok(self.vlen(*r, loc)),
             Instruction::ReadW(r, addr, k) => self.readw(*r, addr, k),
             Instruction::WriteW(r, addr, k) => self.writew(*r, addr, k),
 
-            Instruction::Palloc(r, size) => Ok(self.palloc(*r, size)),
+            Instruction::Palloc(r, size) => self.palloc(*r, size),
             Instruction::Prealloc(r, size) => self.prealloc(*r, size),
             Instruction::Pfree(r) => self.pfree(r),
             Instruction::Pcheck(r, addr, k) => self.pcheck(*r, addr, k),
@@ -459,11 +472,13 @@ impl VM {
             Instruction::Jnif(r, jmp_hash) => self.jnif(*r, *jmp_hash, label_indexs),
             Instruction::Call(jmp_hash) => self.call(*jmp_hash, label_indexs),
             Instruction::Ret => self.ret(),
+            Instruction::Ecall(_, _) => Err(RuntimeError::UnsupportedInstruction),
             Instruction::Push(value_p) => self.push(*value_p),
             Instruction::Pop(r) => self.pop(*r),
 
             Instruction::SyscallH(h, handle, dest) => self.syscallh(*h, *handle, *dest),
             Instruction::Syscall1(h, arg, dest) => self.syscall1(*h, *arg, *dest),
+            Instruction::Import(_, _) => Err(RuntimeError::UnsupportedInstruction),
 
             Instruction::Pass => Ok(0),
 
@@ -513,7 +528,76 @@ impl VM {
                 }
                 Ok(0)
             }
-            _ => Ok(0),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::error::RuntimeError;
+    use crate::vm_state::VMState;
+
+    fn test_vm() -> VM {
+        VM::new(1, GlobalState::new_shared()).expect("vm should be created")
+    }
+
+    #[test]
+    fn runtime_error_sets_faulted_state() {
+        let mut vm = test_vm();
+        let instr = vec![
+            Instruction::Mov(1, InstrParam::Value(10)),
+            Instruction::Div(1, InstrParam::Value(0)),
+            Instruction::Halt,
+        ];
+        let labels = HashMap::new();
+
+        assert_eq!(vm.run(&instr, &labels, 0), Err(RuntimeError::DivByZero));
+        assert!(matches!(
+            &vm.state,
+            VMState::Faulted(RuntimeError::DivByZero)
+        ));
+
+        // A faulted VM returns the stored error immediately on the next run.
+        assert_eq!(vm.run(&instr, &labels, 0), Err(RuntimeError::DivByZero));
+    }
+
+    #[test]
+    fn panic_on_last_instruction_is_reported() {
+        let mut vm = test_vm();
+        let instr = vec![Instruction::Panic(7, InstrParam::Value(0))];
+        let labels = HashMap::new();
+
+        assert_eq!(
+            vm.run(&instr, &labels, 0),
+            Err(RuntimeError::Panic(7, "<no message provided>".to_owned()))
+        );
+    }
+
+    #[test]
+    fn unsupported_instructions_fault() {
+        let labels = HashMap::new();
+
+        let mut ecall_vm = test_vm();
+        let ecall = vec![Instruction::Ecall(0, 0), Instruction::Halt];
+        assert_eq!(
+            ecall_vm.run(&ecall, &labels, 0),
+            Err(RuntimeError::UnsupportedInstruction)
+        );
+        assert!(matches!(
+            &ecall_vm.state,
+            VMState::Faulted(RuntimeError::UnsupportedInstruction)
+        ));
+
+        let mut import_vm = test_vm();
+        let import = vec![Instruction::Import(0, 0), Instruction::Halt];
+        assert_eq!(
+            import_vm.run(&import, &labels, 0),
+            Err(RuntimeError::UnsupportedInstruction)
+        );
+        assert!(matches!(
+            &import_vm.state,
+            VMState::Faulted(RuntimeError::UnsupportedInstruction)
+        ));
     }
 }

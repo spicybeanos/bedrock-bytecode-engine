@@ -99,6 +99,9 @@ fn runtime_error_name(err: &error::RuntimeError) -> String {
         error::RuntimeError::EmptyStack => "Empty stack".to_owned(),
         error::RuntimeError::CallStackOverflow => "call stack overflow".to_owned(),
         error::RuntimeError::StackOverflow => "stack overflow".to_owned(),
+        error::RuntimeError::DivByZero => "division by zero".to_owned(),
+        error::RuntimeError::AllocationTooLarge => "allocation too large".to_owned(),
+        error::RuntimeError::UnsupportedInstruction => "unsupported instruction".to_owned(),
         error::RuntimeError::Panic(code, msg) => format!("panicked <{}>: {}", code, msg),
     }
 }

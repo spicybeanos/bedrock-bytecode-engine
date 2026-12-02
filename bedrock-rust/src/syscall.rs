@@ -57,6 +57,9 @@ impl VM {
                     .vi_ram
                     .get(&handle_addr)
                     .ok_or(RuntimeError::InvalidAddress)?;
+                if buff.len() < 8 {
+                    return Err(RuntimeError::OutOfBounds);
+                }
                 let str = read_u64(buff, 0).to_string();
                 let bytes = str.as_bytes();
                 let ret_b = self.vi_ram.get_mut(&dest_addr);
@@ -76,6 +79,9 @@ impl VM {
                     .vi_ram
                     .get(&handle_addr)
                     .ok_or(RuntimeError::InvalidAddress)?;
+                if buff.len() < 8 {
+                    return Err(RuntimeError::OutOfBounds);
+                }
                 let str = read_i64(buff, 0).to_string();
                 let bytes = str.as_bytes();
                 let ret_b = self.vi_ram.get_mut(&dest_addr);
@@ -94,6 +100,9 @@ impl VM {
                     .vi_ram
                     .get(&handle_addr)
                     .ok_or(RuntimeError::InvalidAddress)?;
+                if buff.len() < 8 {
+                    return Err(RuntimeError::OutOfBounds);
+                }
                 let str = read_f64(buff, 0).to_string();
                 let bytes = str.as_bytes();
                 let ret_b = self.vi_ram.get_mut(&dest_addr);

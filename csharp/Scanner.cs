@@ -20,6 +20,7 @@ namespace BedrockBytecodeEngine
         public List<byte> BlobValues { get; set; }
         public ulong LabelHash { get; set; }
         public int Line { get; set; }
+        public int Index { get; set; }
     }
 
     public class Scanner
@@ -168,7 +169,7 @@ namespace BedrockBytecodeEngine
             {
                 if (strPreproc.Count > 0)
                 {
-                    ParsePreprocessLine(strPreproc, preProccssCmds, lineNumber);
+                    ParsePreprocessLine(strPreproc, preProccssCmds, lineNumber, instructions.Count);
                 }
                 instructions.Add(new Pass());
             }
@@ -184,7 +185,8 @@ namespace BedrockBytecodeEngine
         private static void ParsePreprocessLine(
             List<string> strPreproc,
             List<PreProcess> preProccssCmds,
-            int lineNumber
+            int lineNumber,
+            int instructionIndex
         )
         {
             if (strPreproc.Count == 0)
@@ -271,7 +273,8 @@ namespace BedrockBytecodeEngine
                             {
                                 Type = PreProcessType.Label,
                                 LabelHash = hash,
-                                Line = lineNumber
+                                Line = lineNumber,
+                                Index = instructionIndex
                             }
                         );
                     }
@@ -312,7 +315,7 @@ namespace BedrockBytecodeEngine
                         break;
 
                     case PreProcessType.Label:
-                        vm.LabelIndexs[cmd.LabelHash] = cmd.Line;
+                        vm.LabelIndexs[cmd.LabelHash] = cmd.Index;
                         break;
                 }
             }
@@ -693,6 +696,11 @@ namespace BedrockBytecodeEngine
                         ResolveParamU64OrHash(tokens.ElementAtOrDefault(1) ?? ""),
                         ResolveParam(tokens.ElementAtOrDefault(2) ?? ""),
                         ResolveParam(tokens.ElementAtOrDefault(3) ?? "")
+                    ),
+                "import"
+                    => new Import(
+                        ResolveParamReg(tokens.ElementAtOrDefault(1) ?? ""),
+                        ResolveParamU64OrHash(tokens.ElementAtOrDefault(2) ?? "")
                     ),
 
                 "halt"

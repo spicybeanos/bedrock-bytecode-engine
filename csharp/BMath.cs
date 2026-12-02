@@ -55,6 +55,8 @@ namespace BedrockBytecodeEngine
         internal static void div(byte r, InstrParam v2, ulong[] Reg)
         {
             ulong val = VM.ResolveParam_reg(v2, Reg);
+            if (val == 0)
+                throw new RuntimeErrorException(RuntimeError.DivByZero);
             Reg[r] /= val;
         }
 
@@ -68,6 +70,8 @@ namespace BedrockBytecodeEngine
         internal static void modulous(byte r, InstrParam v2, ulong[] Reg)
         {
             ulong val = VM.ResolveParam_reg(v2, Reg);
+            if (val == 0)
+                throw new RuntimeErrorException(RuntimeError.DivByZero);
             Reg[r] %= val;
         }
 
@@ -80,14 +84,14 @@ namespace BedrockBytecodeEngine
 
         internal static void lshift(byte r, InstrParam v2, ulong[] Reg)
         {
-            int val = (int)VM.ResolveParam_reg(v2, Reg);
-            Reg[r] <<= val;
+            ulong val = VM.ResolveParam_reg(v2, Reg);
+            Reg[r] = val >= 64 ? 0UL : Reg[r] << (int)val;
         }
 
         internal static void rshift(byte r, InstrParam v2, ulong[] Reg)
         {
-            int val = (int)VM.ResolveParam_reg(v2, Reg);
-            Reg[r] >>= val;
+            ulong val = VM.ResolveParam_reg(v2, Reg);
+            Reg[r] = val >= 64 ? 0UL : Reg[r] >> (int)val;
         }
 
         internal static void itof(byte r, byte v2, ulong[] Reg)

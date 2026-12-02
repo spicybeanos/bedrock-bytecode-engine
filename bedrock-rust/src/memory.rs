@@ -1,6 +1,8 @@
 use crate::{ error::RuntimeError, vm::{ InstrParam, PVramEntry, VM } };
 use std::cmp;
 use crate::utils::hash_u64_vm;
+
+const MAX_ALLOC_SIZE: u64 = 16 * 1024 * 1024;
 /*
     *Read(u8, InstrParam, InstrParam),
     *Write(u8, InstrParam, InstrParam),
@@ -45,10 +47,13 @@ impl VM {
         k_p: &InstrParam
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let buff = self.vi_ram.get(&addr).ok_or(RuntimeError::InvalidAddress)?;
-        let val = *buff.get(k as usize).ok_or(RuntimeError::OutOfBounds)? as u64;
+        if k >= buff.len() as u64 {
+            return Err(RuntimeError::OutOfBounds);
+        }
+        let val = buff[k as usize] as u64;
         self.reg[r as usize] = val;
         Ok(val)
     }
@@ -59,10 +64,10 @@ impl VM {
         k_p: &InstrParam
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let buff = self.vi_ram.get_mut(&addr).ok_or(RuntimeError::InvalidAddress)?;
-        if k + 8 > buff.len() {
+        if k >= buff.len() as u64 {
             return Err(RuntimeError::OutOfBounds);
         }
         buff[k as usize] = self.reg[r as usize] as u8;
@@ -75,18 +80,19 @@ impl VM {
         k_p: &InstrParam // Byte Offset
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let buff = self.vi_ram.get(&addr).ok_or(RuntimeError::InvalidAddress)?;
 
         // Safety: Check if there are at least 8 bytes available from offset k
-        if k + 8 > buff.len() {
+        if k.checked_add(8).map_or(true, |end| end > buff.len() as u64) {
             return Err(RuntimeError::OutOfBounds);
         }
 
         // Extract 8 bytes and convert to u64 (Little Endian)
+        let start = k as usize;
         let mut bytes = [0u8; 8];
-        bytes.copy_from_slice(&buff[k..k + 8]);
+        bytes.copy_from_slice(&buff[start..start + 8]);
         let val = u64::from_le_bytes(bytes);
 
         self.reg[r as usize] = val;
@@ -99,19 +105,20 @@ impl VM {
         k_p: &InstrParam // Byte Offset
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let buff = self.vi_ram.get_mut(&addr).ok_or(RuntimeError::InvalidAddress)?;
 
         // Safety: Check if the buffer is large enough to receive 8 bytes
-        if k + 8 > buff.len() {
+        if k.checked_add(8).map_or(true, |end| end > buff.len() as u64) {
             return Err(RuntimeError::OutOfBounds);
         }
 
         // Convert register u64 to bytes and copy into ViRam
+        let start = k as usize;
         let val = self.reg[r as usize];
         let bytes = val.to_le_bytes();
-        buff[k..k + 8].copy_from_slice(&bytes);
+        buff[start..start + 8].copy_from_slice(&bytes);
 
         Ok(val)
     }
@@ -157,18 +164,24 @@ impl VM {
             }
         };
     }
-    pub fn alloc(&mut self, r: u8, size_p: &InstrParam) -> u64 {
+    pub fn alloc(&mut self, r: u8, size_p: &InstrParam) -> Result<u64, RuntimeError> {
         let size = self.resolve_param(size_p);
+        if size > MAX_ALLOC_SIZE {
+            return Err(RuntimeError::AllocationTooLarge);
+        }
         let addr = hash_u64_vm(self.next_handle);
         
         self.next_handle += 1;
         self.vi_ram.insert(addr, vec![0; size as usize]);
         self.reg[r as usize] = addr;
 
-        return 0;
+        return Ok(0);
     }
     pub fn realloc(&mut self, r: u8, size_p: &InstrParam) -> Result<u64, RuntimeError> {
         let size = self.resolve_param(size_p);
+        if size > MAX_ALLOC_SIZE {
+            return Err(RuntimeError::AllocationTooLarge);
+        }
         let mut new_vec = vec![0; size as usize];
         let old = self.vi_ram
             .get(&self.reg[r as usize])
@@ -197,11 +210,14 @@ impl VM {
         k_p: &InstrParam
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let global = self.global.borrow();
         let entry = global.p_vram.get(&addr).ok_or(RuntimeError::InvalidAddress)?;
-        let val = *entry.data.get(k as usize).ok_or(RuntimeError::OutOfBounds)? as u64;
+        if k >= entry.data.len() as u64 {
+            return Err(RuntimeError::OutOfBounds);
+        }
+        let val = entry.data[k as usize] as u64;
         self.reg[r as usize] = val;
         Ok(val)
     }
@@ -212,12 +228,15 @@ impl VM {
         k_p: &InstrParam
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let mut global = self.global.borrow_mut();
         let buff = global.p_vram.get_mut(&addr).ok_or(RuntimeError::InvalidAddress)?;
         if buff.owner_id != self.id {
             return Err(RuntimeError::NotOwnerOfBuffer);
+        }
+        if k >= buff.data.len() as u64 {
+            return Err(RuntimeError::OutOfBounds);
         }
         buff.data[k as usize] = self.reg[r as usize] as u8;
         Ok(self.reg[r as usize])
@@ -229,19 +248,20 @@ impl VM {
         k_p: &InstrParam // Byte Offset
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let global = self.global.borrow();
         let buff = global.p_vram.get(&addr).ok_or(RuntimeError::InvalidAddress)?;
 
         // Safety: Check if there are at least 8 bytes available from offset k
-        if k + 8 > buff.data.len() {
+        if k.checked_add(8).map_or(true, |end| end > buff.data.len() as u64) {
             return Err(RuntimeError::OutOfBounds);
         }
 
         // Extract 8 bytes and convert to u64 (Little Endian)
+        let start = k as usize;
         let mut bytes = [0u8; 8];
-        bytes.copy_from_slice(&buff.data[k..k + 8]);
+        bytes.copy_from_slice(&buff.data[start..start + 8]);
         let val = u64::from_le_bytes(bytes);
 
         self.reg[r as usize] = val;
@@ -254,7 +274,7 @@ impl VM {
         k_p: &InstrParam // Byte Offset
     ) -> Result<u64, RuntimeError> {
         let addr = self.resolve_param(addr_p);
-        let k = self.resolve_param(k_p) as usize;
+        let k = self.resolve_param(k_p);
 
         let mut global = self.global.borrow_mut();
         let buff = global.p_vram.get_mut(&addr).ok_or(RuntimeError::InvalidAddress)?;
@@ -263,14 +283,15 @@ impl VM {
         }
 
         // Safety: Check if the buffer is large enough to receive 8 bytes
-        if k + 8 > buff.data.len() {
+        if k.checked_add(8).map_or(true, |end| end > buff.data.len() as u64) {
             return Err(RuntimeError::OutOfBounds);
         }
 
         // Convert register u64 to bytes and copy into ViRam
+        let start = k as usize;
         let val = self.reg[r as usize];
         let bytes = val.to_le_bytes();
-        buff.data[k..k + 8].copy_from_slice(&bytes);
+        buff.data[start..start + 8].copy_from_slice(&bytes);
 
         Ok(val)
     }
@@ -331,8 +352,11 @@ impl VM {
             }
         };
     }
-    pub fn palloc(&mut self, r: u8, size_p: &InstrParam) -> u64 {
+    pub fn palloc(&mut self, r: u8, size_p: &InstrParam) -> Result<u64, RuntimeError> {
         let size = self.resolve_param(size_p);
+        if size > MAX_ALLOC_SIZE {
+            return Err(RuntimeError::AllocationTooLarge);
+        }
         let mut global = self.global.borrow_mut();
         let addr = hash_u64_vm(global.next_global_handle);
         global.next_global_handle += 1;
@@ -342,10 +366,13 @@ impl VM {
             owner_id: self.id,
         });
         self.reg[r as usize] = addr;
-        return 0;
+        return Ok(0);
     }
     pub fn prealloc(&mut self, r: u8, size_p: &InstrParam) -> Result<u64, RuntimeError> {
         let size = self.resolve_param(size_p);
+        if size > MAX_ALLOC_SIZE {
+            return Err(RuntimeError::AllocationTooLarge);
+        }
         let mut global = self.global.borrow_mut();
         let old = global.p_vram
             .get(&self.reg[r as usize])

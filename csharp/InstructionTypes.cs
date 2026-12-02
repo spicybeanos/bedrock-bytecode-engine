@@ -764,6 +764,18 @@ namespace BedrockBytecodeEngine
         }
     }
 
+    public class Import : Instruction
+    {
+        public byte Reg { get; }
+        public ulong Hash { get; }
+
+        public Import(byte reg, ulong hash)
+        {
+            Reg = reg;
+            Hash = hash;
+        }
+    }
+
     public class Push : Instruction
     {
         public InstrParam Value { get; }

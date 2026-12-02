@@ -243,6 +243,9 @@ namespace BedrockBytecodeEngine
                 RuntimeError.EmptyStack => "empty stack",
                 RuntimeError.CallStackOverflow => "call stack overflow",
                 RuntimeError.StackOverflow => "stack overflow",
+                RuntimeError.DivByZero => "division by zero",
+                RuntimeError.AllocationTooLarge => "allocation too large",
+                RuntimeError.UnsupportedInstruction => "unsupported instruction",
                 RuntimeError.Panicked => $"panicked <{(error as PanickedRuntimeException).ErrorCode}>: {(error as PanickedRuntimeException).ErrorMessage}",
                 _ => "unknown error"
             };
