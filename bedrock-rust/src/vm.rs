@@ -11,7 +11,7 @@ pub enum InstrParam {
     Value(u64),
 }
 impl InstrParam {
-    pub fn opcode(&self) -> u8 {
+    pub fn to_opcode(&self) -> u8 {
         match self {
             InstrParam::Register(r) => 16,
             InstrParam::Value(_) => 32, 
@@ -110,7 +110,7 @@ pub enum Instruction {
 // reg -> 16
 // value -> 32
 impl Instruction {
-    pub fn opcode(&self) -> u8 {
+    pub fn to_opcode(&self) -> u8 {
         match self {
             Instruction::Pass => 1,
             // Memory (Local)
@@ -203,66 +203,66 @@ impl Instruction {
         match self {
             Instruction::Pass => [].to_vec(),
             // Memory (Local)
-            Instruction::Read(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::Write(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::Check(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::Alloc(_, p1) => [1, p1.opcode()].to_vec(),
-            Instruction::Realloc(_, p1) => [1, p1.opcode()].to_vec(),
-            Instruction::Free(p1) => [p1.opcode()].to_vec(),
-            Instruction::Vlen(_, p1) => [1, p1.opcode()].to_vec(),
-            Instruction::ReadW(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(), // Placeholder, as the actual parameter opcodes would depend on the parameters
-            Instruction::WriteW(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
+            Instruction::Read(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::Write(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::Check(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::Alloc(_, p1) => [1, p1.to_opcode()].to_vec(),
+            Instruction::Realloc(_, p1) => [1, p1.to_opcode()].to_vec(),
+            Instruction::Free(p1) => [p1.to_opcode()].to_vec(),
+            Instruction::Vlen(_, p1) => [1, p1.to_opcode()].to_vec(),
+            Instruction::ReadW(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(), // Placeholder, as the actual parameter opcodes would depend on the parameters
+            Instruction::WriteW(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
 
             // Memory (Global Persistent)
-            Instruction::Palloc(_, p1) => [1, p1.opcode()].to_vec(),
-            Instruction::Prealloc(_, p1) => [1, p1.opcode()].to_vec(),
-            Instruction::Pfree(p1) => [p1.opcode()].to_vec(),
-            Instruction::Pcheck(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::Pread(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::Pwrite(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::PreadW(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::PwriteW(_, p1, p2) => [1, p1.opcode(), p2.opcode()].to_vec(),
-            Instruction::Pvlen(_, p1) => [1, p1.opcode()].to_vec(),
-            Instruction::Powner(_, p1) => [1, p1.opcode()].to_vec(),
+            Instruction::Palloc(_, p1) => [1, p1.to_opcode()].to_vec(),
+            Instruction::Prealloc(_, p1) => [1, p1.to_opcode()].to_vec(),
+            Instruction::Pfree(p1) => [p1.to_opcode()].to_vec(),
+            Instruction::Pcheck(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::Pread(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::Pwrite(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::PreadW(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::PwriteW(_, p1, p2) => [1, p1.to_opcode(), p2.to_opcode()].to_vec(),
+            Instruction::Pvlen(_, p1) => [1, p1.to_opcode()].to_vec(),
+            Instruction::Powner(_, p1) => [1, p1.to_opcode()].to_vec(),
 
             // Integer Math
-            Instruction::Add(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Sub(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Mult(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Div(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Mod(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Lshift(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Rshift(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Sqrt(_, p) => [1,p.opcode()].to_vec(),
+            Instruction::Add(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Sub(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Mult(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Div(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Mod(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Lshift(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Rshift(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Sqrt(_, p) => [1,p.to_opcode()].to_vec(),
 
             // Float Math
-            Instruction::Fadd(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Fsub(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Fmult(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Fdiv(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Fmod(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Fsqrt(_, p) => [1,p.opcode()].to_vec(),
-            Instruction::Finv(_, p) => [1,p.opcode()].to_vec(),
+            Instruction::Fadd(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Fsub(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Fmult(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Fdiv(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Fmod(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Fsqrt(_, p) => [1,p.to_opcode()].to_vec(),
+            Instruction::Finv(_, p) => [1,p.to_opcode()].to_vec(),
 
             // Logic & Comparison (Int)
-            Instruction::Eq(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Neq(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Lt(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Gt(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Lte(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Gte(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::And(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Or(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Xor(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Not(_, p) => [1,p.opcode()].to_vec(),
+            Instruction::Eq(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Neq(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Lt(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Gt(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Lte(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Gte(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::And(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Or(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Xor(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Not(_, p) => [1,p.to_opcode()].to_vec(),
 
             // Logic & Comparison (Float)
-            Instruction::Feq(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Fneq(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Flt(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Fgt(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Flte(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
-            Instruction::Fgte(_, p1, p2) => [1,p1.opcode(),p2.opcode()].to_vec(),
+            Instruction::Feq(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Fneq(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Flt(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Fgt(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Flte(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
+            Instruction::Fgte(_, p1, p2) => [1,p1.to_opcode(),p2.to_opcode()].to_vec(),
 
             // Control Flow
             Instruction::Jmp(_) => [8].to_vec(),
@@ -271,20 +271,20 @@ impl Instruction {
             Instruction::Call(_) => [8].to_vec(),
             Instruction::Ret => [].to_vec(),
             Instruction::Ecall(_, _) => [8, 8].to_vec(),
-            Instruction::Push(p) => [p.opcode()].to_vec(),
+            Instruction::Push(p) => [p.to_opcode()].to_vec(),
             Instruction::Pop(_) => [1].to_vec(),
 
             // Data & System
-            Instruction::Mov(_, p) => [1,p.opcode()].to_vec(),
+            Instruction::Mov(_, p) => [1,p.to_opcode()].to_vec(),
             Instruction::Itof(_, _) => [1,1].to_vec(),
             Instruction::Ftoi(_, _) => [1,1].to_vec(),
-            Instruction::SyscallH(_, p1, p2) => [8,p1.opcode(), p2.opcode()].to_vec(), // Placeholder, as the actual parameter opcodes would depend on the parameters
-            Instruction::Syscall1(_, p1, p2) => [8,p1.opcode(), p2.opcode()].to_vec(),
+            Instruction::SyscallH(_, p1, p2) => [8,p1.to_opcode(), p2.to_opcode()].to_vec(), // Placeholder, as the actual parameter opcodes would depend on the parameters
+            Instruction::Syscall1(_, p1, p2) => [8,p1.to_opcode(), p2.to_opcode()].to_vec(),
             Instruction::Import(_, _) => [1,8].to_vec(),
 
             Instruction::Halt => [].to_vec(),
-            Instruction::Panic(_, p) => [8,p.opcode()].to_vec(),
-            Instruction::Assert(_, _, p) => [1, 8,p.opcode()].to_vec(),
+            Instruction::Panic(_, p) => [8,p.to_opcode()].to_vec(),
+            Instruction::Assert(_, _, p) => [1, 8,p.to_opcode()].to_vec(),
         }
     }
 
