@@ -136,7 +136,7 @@ fn main() {
     let text = content.chars().collect::<Vec<char>>();
     let global = vm::GlobalState::new_shared();
 
-    let (mut vm, instructions, label_indexs) = match construct_from_text(1, global, &text) {
+    let (mut vm, instructions, label_indexs, blobs) = match construct_from_text(1, global, &text) {
         Ok(data) => data,
         Err(err) => {
             if let Some(line) = err.line() {
@@ -147,6 +147,10 @@ fn main() {
             return;
         }
     };
+
+    for (hash, bytes) in blobs {
+        vm.vi_ram.insert(hash, bytes);
+    }
 
     if let Err(err) = vm.run(&instructions, &label_indexs, 0) {
         println!("runtime error: {}", runtime_error_name(&err));

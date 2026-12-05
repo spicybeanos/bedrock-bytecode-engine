@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>scanner.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="the-bedrock-bytecode-scanner">The Bedrock Bytecode Scanner</h1>
+<p>This document describes the scanner implemented in
+<a href="bedrock-rust/src/scanner.rs"><code>bedrock-rust/src/scanner.rs</code></a>. The Rust
+implementation is treated as the source of truth. The C# port in
+<a href="csharp/Scanner.cs"><code>csharp/Scanner.cs</code></a> is compared at the end.</p>
+<p>The scanner is a single-pass, character-by-character reader. It is <strong>not</strong> a
+separate lexer plus parser: it tokenizes one line at a time and immediately
+builds either an <code>Instruction</code> or a preprocessor command.</p>
+<h2 id="1-entry-point-and-output">1. Entry point and output</h2>
+<pre class="hljs"><code><div><span class="hljs-keyword">pub</span> <span class="hljs-function"><span class="hljs-keyword">fn</span> <span class="hljs-title">construct_from_text</span></span>(
+    id: <span class="hljs-built_in">u64</span>,
+    global: Rc&lt;RefCell&lt;GlobalState&gt;&gt;,
+    text: &amp;<span class="hljs-built_in">Vec</span>&lt;<span class="hljs-built_in">char</span>&gt;,
+) -&gt; <span class="hljs-built_in">Result</span>&lt;(VM, <span class="hljs-built_in">Vec</span>&lt;Instruction&gt;, HashMap&lt;<span class="hljs-built_in">u64</span>, <span class="hljs-built_in">usize</span>&gt;), BuildError&gt;
+</div></code></pre>
+<p>The three returned values are:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VM</code></td>
+<td>Newly created VM with the given <code>id</code>, sharing <code>global</code>. Its registers are zeroed, <code>pc</code> is <code>0</code>, and <code>vi_ram</code> contains all memory declared by <code>:string</code> and <code>:buff</code> directives.</td>
+</tr>
+<tr>
+<td><code>Vec&lt;Instruction&gt;</code></td>
+<td>Instructions in source order. Blank/whitespace-only lines produce nothing. On a successful parse, every preprocessor line produces exactly one <code>Instruction::Pass</code>.</td>
+</tr>
+<tr>
+<td><code>HashMap&lt;u64, usize&gt;</code></td>
+<td>Label map: FNV-1a hash of the label name to an <strong>instruction index</strong> (not a source line and not a byte offset).</td>
+</tr>
+</tbody>
+</table>
+<p>The CLI (<a href="bedrock-rust/src/main.rs"><code>bedrock-rust/src/main.rs</code></a>) reads a
+<code>.bdt</code> file as UTF-8 text, converts it with <code>content.chars().collect()</code>, and
+calls <code>construct_from_text(1, global, &amp;text)</code>.</p>
+<p>If a VM with the same <code>id</code> already exists in <code>global.vm_ids</code>, <code>VM::new</code>
+returns <code>BuildErrorKind::DuplicateVMId</code> before any text is scanned. This error
+has no line number.</p>
+<p><code>VM::new</code> immediately inserts the ID into <code>global.vm_ids</code>, and there is no
+<code>Drop</code> implementation that removes it. Consequently, if scanning later fails,
+the returned <code>VM</code> is dropped but the ID remains registered in <code>global</code>; a
+retry with the same ID will then fail with <code>DuplicateVMId</code>.</p>
+<h2 id="2-scanner-state">2. Scanner state</h2>
+<p>The scanner keeps these pieces of state:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>index</code></td>
+<td>Current position in the <code>Vec&lt;char&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>len</code></td>
+<td>Number of characters.</td>
+</tr>
+<tr>
+<td><code>cur</code></td>
+<td>Current token buffer.</td>
+</tr>
+<tr>
+<td><code>pre_proccess</code></td>
+<td>Whether the current line is a preprocessor line. (The field in the source is misspelled <code>pre_proccess</code>.)</td>
+</tr>
+<tr>
+<td><code>line_start</code></td>
+<td>Whether no character has been consumed on the current line yet.</td>
+</tr>
+<tr>
+<td><code>in_quotes</code></td>
+<td>Whether a <code>&quot;</code> has been seen and not yet closed.</td>
+</tr>
+<tr>
+<td><code>line_number</code></td>
+<td>1-based source line, used only for errors.</td>
+</tr>
+<tr>
+<td><code>str_line</code></td>
+<td>Tokens for a normal instruction line.</td>
+</tr>
+<tr>
+<td><code>str_preproc</code></td>
+<td>Tokens for a preprocessor line.</td>
+</tr>
+<tr>
+<td><code>pre_proccess_cmds</code></td>
+<td>Pending <code>:string</code>, <code>:buff</code>, and <code>:label</code> commands.</td>
+</tr>
+<tr>
+<td><code>instructions</code></td>
+<td>Output instruction list.</td>
+</tr>
+</tbody>
+</table>
+<p><code>line_start</code> starts as <code>true</code>. It is set to <code>false</code> by <strong>every</strong> character,
+including a leading space or tab. Therefore a preprocessor <code>:</code> is only
+recognized when it is the literal first character of the line, in column 1.
+Leading whitespace turns the line into a normal instruction line.</p>
+<h2 id="3-character-by-character-behavior">3. Character-by-character behavior</h2>
+<p>For each character, the scanner behaves as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Character</th>
+<th>Condition</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>space or tab</td>
+<td>not in quotes</td>
+<td>Flush <code>cur</code> into the current token list. Set <code>line_start = false</code>.</td>
+</tr>
+<tr>
+<td>space or tab</td>
+<td>in quotes</td>
+<td>Append the character to <code>cur</code>. Set <code>line_start = false</code>.</td>
+</tr>
+<tr>
+<td><code>\n</code></td>
+<td>any</td>
+<td>Flush <code>cur</code>; finalize the line; reset <code>pre_proccess = false</code>, <code>line_start = true</code>, <code>in_quotes = false</code>; increment <code>line_number</code>.</td>
+</tr>
+<tr>
+<td><code>\r</code></td>
+<td>any</td>
+<td>Flush <code>cur</code>; finalize the line; reset the same flags; if the next character is <code>\n</code>, skip it; increment <code>line_number</code>.</td>
+</tr>
+<tr>
+<td><code>:</code></td>
+<td><code>line_start == true</code></td>
+<td>Set <code>pre_proccess = true</code>. The colon itself is <strong>not</strong> added to <code>cur</code>. Set <code>line_start = false</code>.</td>
+</tr>
+<tr>
+<td><code>:</code></td>
+<td><code>line_start == false</code></td>
+<td>Append <code>:</code> to <code>cur</code>. Set <code>line_start = false</code>.</td>
+</tr>
+<tr>
+<td><code>&quot;</code></td>
+<td>any</td>
+<td>Toggle <code>in_quotes</code>; append <code>&quot;</code> to <code>cur</code>; set <code>line_start = false</code>.</td>
+</tr>
+<tr>
+<td>anything else</td>
+<td>any</td>
+<td>Append the character to <code>cur</code>; set <code>line_start = false</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>After the loop, the scanner flushes the final token and finalizes the final
+line. This means a file without a trailing newline is still processed.</p>
+<h3 id="31-tokenization-details">3.1 Tokenization details</h3>
+<ul>
+<li>Tokens are split on spaces and tabs <strong>outside</strong> quotes.</li>
+<li>Quotes are toggles, not string delimiters in the tokenizer. A quote
+character is kept in the token.</li>
+<li>Consequently <code>&quot;hello world&quot;</code> becomes two tokens: <code>&quot;hello</code> and <code>world&quot;</code>.
+The quote characters remain part of both tokens.</li>
+<li>There is no escape handling. A backslash is an ordinary character.</li>
+<li>A newline always resets <code>in_quotes</code>, so a quoted region cannot span lines.
+If a line ends with an unclosed quote, the opening quote stays in the token,
+and the next line starts with <code>in_quotes = false</code>.</li>
+<li>CRLF is treated as one line ending (<code>\r</code> finalizes and skips the following
+<code>\n</code>). LF alone and CR alone also end a line.</li>
+<li>Empty tokens are never emitted: <code>push_current_token</code> returns immediately if
+<code>cur</code> is empty.</li>
+<li>There is no comment syntax. <code>#</code>, <code>;</code>, <code>//</code>, and similar text are ordinary
+token characters.</li>
+</ul>
+<h3 id="32-line-classification">3.2 Line classification</h3>
+<p>A line is one of three things:</p>
+<ol>
+<li><strong>Blank line</strong> — no tokens in either list after finalization. It produces
+no instruction and does not affect label indices.</li>
+<li><strong>Preprocessor line</strong> — its first character is <code>:</code>. Tokens are collected in
+<code>str_preproc</code>. A preprocessor line always pushes <code>Instruction::Pass</code>,
+even if the line is just <code>:</code>.</li>
+<li><strong>Instruction line</strong> — any other line with tokens. Tokens are collected in
+<code>str_line</code> and passed to the instruction decoder.</li>
+</ol>
+<p>A whitespace-only line is blank, because flushing empty tokens emits nothing.</p>
+<h2 id="4-line-finalization">4. Line finalization</h2>
+<p><code>finalize_line</code> does the following:</p>
+<ul>
+<li>If <code>pre_proccess</code> is true:
+<ul>
+<li>If <code>str_preproc</code> is non-empty, parse it with
+<code>parse_preprocess_line(str_preproc, pre_proccess_cmds, line_number, instructions.len())</code>.</li>
+<li>Always push <code>Instruction::Pass</code>.</li>
+</ul>
+</li>
+<li>Otherwise, if <code>str_line</code> is non-empty, pass it to
+<code>instruction_from_string</code>.</li>
+<li>Clear both token lists.</li>
+</ul>
+<p>The <code>instructions.len()</code> argument is captured <strong>before</strong> the <code>Pass</code> is pushed.
+Therefore a label defined on a preprocessor line points at the <code>Pass</code>
+instruction for that same line. For example, with no preceding lines:</p>
+<pre class="hljs"><code><div>:label start
+mov r1 42
+halt
+</div></code></pre>
+<p>the instruction list is:</p>
+<pre class="hljs"><code><div>0: Pass        &lt;- :label start points here
+1: Mov(1, 42)
+2: Halt
+</div></code></pre>
+<p>and the label map is <code>{ hash(&quot;start&quot;): 0 }</code>. Jumping to <code>start</code> executes the
+<code>Pass</code>, then <code>mov</code>, then <code>halt</code>.</p>
+<h2 id="5-preprocessor-directives">5. Preprocessor directives</h2>
+<p>A preprocessor line starts with <code>:</code>, and the first token after the colon is
+the directive name. The colon is removed by the tokenizer when it is the first
+character of the line.</p>
+<p>The recognized directives are lowercase and case-sensitive:</p>
+<pre class="hljs"><code><div>:string &lt;name&gt; &lt;value tokens...&gt;
+:buff   &lt;name&gt; &lt;number tokens...&gt;
+:label  &lt;name&gt;
+</div></code></pre>
+<p>Any other directive name produces <code>BuildErrorKind::InvalidParameter</code>.</p>
+<p>Directives are only <strong>recorded</strong> while scanning. They are applied after the
+entire file has been scanned, in source order, by
+<code>apply_preprocess_cmds</code>. This means a directive may appear after the
+instruction that references its symbol; the reference is just a hash.</p>
+<h3 id="51-string">5.1 <code>:string</code></h3>
+<pre class="hljs"><code><div>:string &lt;name&gt; &lt;value tokens...&gt;
+</div></code></pre>
+<ul>
+<li><code>name</code> is token 1, used verbatim (no prefix stripping).</li>
+<li>The value is all tokens from index 2 onward, joined with single spaces.</li>
+<li>If there are no value tokens or the joined value is empty, the error is
+<code>InvalidOrMissingParameter</code>.</li>
+<li>If the joined value both starts and ends with <code>&quot;</code>, exactly one quote is
+removed from each end. Otherwise the joined text is used unchanged.</li>
+<li>There is no escape processing, so <code>\n</code>, <code>\&quot;</code>, etc. are not interpreted.</li>
+<li>The result is stored as UTF-8 bytes in <code>vm.vi_ram</code> under
+<code>hash_string_vm(name)</code>. No null terminator is appended.</li>
+<li>An explicitly empty quoted value, <code>:string s &quot;&quot;</code>, is accepted: the joined
+raw value is <code>&quot;&quot;</code> (non-empty before stripping), and stripping both quotes
+produces an empty byte string.</li>
+<li>The overhead of the quotes means a value such as <code>&quot;a&quot; &quot;b&quot;</code> becomes
+<code>a&quot; &quot;b</code>: only the outermost quotes are stripped.</li>
+</ul>
+<p>Example:</p>
+<pre class="hljs"><code><div>:string greeting &quot;hello world&quot;
+</div></code></pre>
+<p>Tokenization produces value tokens <code>&quot;hello</code> and <code>world&quot;</code>. Joining gives
+<code>&quot;hello world&quot;</code>, and stripping the outer quotes stores <code>hello world</code>
+(<code>b&quot;hello world&quot;</code>).</p>
+<h3 id="52-buff">5.2 <code>:buff</code></h3>
+<pre class="hljs"><code><div>:buff &lt;name&gt; &lt;number tokens...&gt;
+</div></code></pre>
+<ul>
+<li><code>name</code> is token 1, used verbatim.</li>
+<li>The value is all tokens from index 2 onward, joined with single spaces.</li>
+<li>If there are no value tokens or the joined value is empty, the error is
+<code>InvalidOrMissingParameter</code>.</li>
+<li>At apply time the joined string is split on Unicode whitespace, and each
+piece is converted to one byte by <code>parse_blob_number</code>.</li>
+<li>The bytes are stored in <code>vm.vi_ram</code> under <code>hash_string_vm(name)</code>.</li>
+</ul>
+<p>Each blob number is parsed as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x...</code> or <code>0X...</code></td>
+<td>Parsed as hexadecimal into a <code>u8</code>. Values above <code>0xFF</code> fail.</td>
+</tr>
+<tr>
+<td>Contains <code>.</code></td>
+<td>Parsed as <code>f64</code>. It must be in <code>0.0..=255.0</code>. It is then cast to <code>u8</code>, which truncates toward zero.</td>
+</tr>
+<tr>
+<td>Otherwise</td>
+<td>Parsed as <code>i64</code>. It must be in <code>0..=255</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>A failed conversion produces <code>InvalidParameter</code>, reported on the line of the
+<code>:buff</code> directive (the line number is stored in the pending command).</p>
+<p>Quotes are not stripped for <code>:buff</code>; a quoted number such as <code>&quot;65&quot;</code> is not a
+valid number.</p>
+<p>Examples:</p>
+<pre class="hljs"><code><div>:buff b1 0x41 66 67.9
+</div></code></pre>
+<p>stores <code>[0x41, 66, 67]</code> (<code>67.9</code> truncates to <code>67</code>).</p>
+<h3 id="53-label">5.3 <code>:label</code></h3>
+<pre class="hljs"><code><div>:label &lt;name&gt;
+</div></code></pre>
+<ul>
+<li><code>name</code> is token 1, used verbatim.</li>
+<li>The name is hashed with <code>hash_string_vm(name)</code>.</li>
+<li>The value is <code>instructions.len()</code> at the moment the label line is
+finalized, before that line's <code>Pass</code> is appended.</li>
+<li>The mapping is stored in the returned label map.</li>
+<li>Extra tokens after the name are ignored.</li>
+<li>Missing name produces <code>InvalidOrMissingParameter</code>.</li>
+</ul>
+<p>Label names are not stored in <code>vi_ram</code> and are not memory symbols. Conversely,
+<code>:string</code> and <code>:buff</code> names are not labels.</p>
+<p>Because the scanner returns instruction indices, not source lines, blank lines
+and whitespace-only lines do not shift labels. Only instructions and
+preprocessor <code>Pass</code> lines occupy indices.</p>
+<p>If the same label name is defined more than once, each definition is inserted
+into the map in source order, so the <strong>last</strong> definition wins.</p>
+<h3 id="54-memory-directive-application-order">5.4 Memory directive application order</h3>
+<p>All <code>:string</code>, <code>:buff</code>, and <code>:label</code> commands are applied after scanning, in
+the order they appeared. Memory directives insert into <code>vm.vi_ram</code>, so a later
+declaration with the same name overwrites an earlier one. Labels insert into
+the label map with the same last-wins behavior. A memory name and a label name
+may have the same hash without conflict because they live in different maps.</p>
+<h3 id="55-unused-function">5.5 Unused function</h3>
+<p><code>preprocess_lines()</code> exists in <code>scanner.rs</code> but is not called by the scanner
+and returns empty values. It has no effect on language behavior.</p>
+<h2 id="6-parameter-grammar">6. Parameter grammar</h2>
+<p>There are three parameter resolvers. Which one is used depends on the operand
+position in the instruction table.</p>
+<h3 id="61-reg--resolveparamreg">6.1 <code>REG</code> — <code>resolve_param_reg</code></h3>
+<p><code>REG</code> accepts only a register name:</p>
+<pre class="hljs"><code><div>r&lt;decimal u8&gt;
+</div></code></pre>
+<ul>
+<li>The token is trimmed.</li>
+<li>An empty token fails with <code>InvalidParameter</code>.</li>
+<li>The token must start with lowercase <code>r</code>.</li>
+<li>The remainder must parse as a <code>u8</code> (<code>0..=255</code>).</li>
+<li>Examples: <code>r0</code>, <code>r1</code>, <code>r255</code>.</li>
+<li>Rejected examples: <code>R1</code>, <code>r</code>, <code>r256</code>, <code>r-1</code>, <code>reg1</code>, <code>0x10</code>, <code>.reg</code>.</li>
+</ul>
+<p>The resolved value is a <code>u8</code> stored directly in the instruction.</p>
+<h3 id="62-param--resolveparam">6.2 <code>PARAM</code> — <code>resolve_param</code></h3>
+<p><code>PARAM</code> is used for general operands and can be a register or a value:</p>
+<pre class="hljs"><code><div>PARAM := '.' symbol
+       | 'r' u8
+       | ('0x' | '0X') hex-u64
+       | float-containing-dot
+       | decimal-i64
+       | decimal-u64
+</div></code></pre>
+<p>Resolution is performed in this exact order after trimming:</p>
+<ol>
+<li>Empty token → <code>InvalidParameter</code>.</li>
+<li>Starts with <code>.</code> → <code>InstrParam::Value(hash_string_vm(rest))</code>.
+<ul>
+<li>The dot is removed before hashing.</li>
+<li>Because this happens before the float rule, <code>.5</code> is a symbol hash, not
+the float <code>0.5</code>.</li>
+</ul>
+</li>
+<li>Starts with <code>r</code> → parse the remainder as <code>u8</code> and produce
+<code>InstrParam::Register(n)</code>.
+<ul>
+<li><code>r1.5</code> fails here rather than becoming a float.</li>
+</ul>
+</li>
+<li>Starts with <code>0x</code> or <code>0X</code> → parse the remainder as hexadecimal <code>u64</code> and
+produce <code>InstrParam::Value(n)</code>.
+<ul>
+<li><code>0x1.5</code> fails here rather than becoming a float.</li>
+</ul>
+</li>
+<li>Contains <code>.</code> → parse as <code>f64</code> and produce
+<code>InstrParam::Value(f64::to_bits(value))</code>.
+<ul>
+<li>Examples that take this branch: <code>1.5</code>, <code>-1.5</code>, <code>1.</code>.</li>
+<li>A token such as <code>1e3</code> has no dot, so it never reaches this branch and is
+instead attempted as an integer.</li>
+<li>The IEEE-754 bit pattern is stored as a <code>u64</code>.</li>
+</ul>
+</li>
+<li>Tries <code>i64</code> parse → <code>InstrParam::Value(value as u64)</code>.
+<ul>
+<li>Negative values wrap into two's-complement <code>u64</code>, e.g. <code>-1</code> becomes
+<code>18446744073709551615</code>.</li>
+<li>A leading <code>+</code> is accepted by Rust's integer parser.</li>
+</ul>
+</li>
+<li>Tries <code>u64</code> parse → <code>InstrParam::Value(value)</code>.
+<ul>
+<li>This covers positive values larger than <code>i64::MAX</code>.</li>
+</ul>
+</li>
+<li>Anything else → <code>InvalidParameter</code>.</li>
+</ol>
+<p>Note that <code>:symbol</code> is <strong>not</strong> accepted by <code>resolve_param</code>. A colon-prefixed
+symbol is only accepted in a <code>TARGET</code> position.</p>
+<h3 id="63-target--resolveparamu64orhash">6.3 <code>TARGET</code> — <code>resolve_param_u64_or_hash</code></h3>
+<p><code>TARGET</code> is used for jump/call destinations, syscall IDs, panic/assert codes,
+and import identifiers:</p>
+<pre class="hljs"><code><div>TARGET := ':' symbol
+        | '.' symbol
+        | ('0x' | '0X') hex-u64
+        | decimal-u64
+</div></code></pre>
+<p>Resolution is performed in this exact order after trimming:</p>
+<ol>
+<li>Empty token → <code>InvalidParameter</code>.</li>
+<li>Starts with <code>:</code> → <code>hash_string_vm(rest)</code>.</li>
+<li>Starts with <code>.</code> → <code>hash_string_vm(rest)</code>.</li>
+<li>Starts with <code>0x</code> or <code>0X</code> → parse as hexadecimal <code>u64</code>.</li>
+<li>Parse as decimal <code>u64</code>.</li>
+<li>Anything else → <code>InvalidParameter</code>.</li>
+</ol>
+<p><code>TARGET</code> does not accept registers, floats, or negative numbers. <code>:foo</code> and
+<code>.foo</code> produce the same hash.</p>
+<h3 id="64-symbol-hashing">6.4 Symbol hashing</h3>
+<p><code>hash_string_vm</code> is FNV-1a 64-bit over the UTF-8 bytes of the symbol text
+after removing the first prefix character:</p>
+<pre class="hljs"><code><div>offset basis = 0xcbf29ce484222325
+prime        = 0x00000100000001B3
+
+hash = offset_basis
+for each byte:
+    hash = (hash XOR byte) * prime  (wrapping)
+</div></code></pre>
+<p>Hashing is case-sensitive and performs no normalization. <code>foo</code>, <code>Foo</code>, and
+<code>FOO</code> are different symbols.</p>
+<p>Directive names are hashed verbatim. In particular, <code>:string foo</code> is stored
+under <code>hash(&quot;foo&quot;)</code>, while <code>:string .foo</code> would be stored under
+<code>hash(&quot;.foo&quot;)</code>, which does not match a later <code>.foo</code> reference (that produces
+<code>hash(&quot;foo&quot;)</code>). Use the bare name in declarations.</p>
+<h3 id="65-empty-symbol-quirk">6.5 Empty-symbol quirk</h3>
+<p>A lone <code>.</code> or a lone <code>:</code> is accepted by the symbol rules, because stripping
+the prefix leaves the empty string. It hashes to the FNV-1a offset basis
+(<code>0xcbf29ce484222325</code>) rather than producing an error.</p>
+<h2 id="7-instruction-grammar">7. Instruction grammar</h2>
+<p>A normal instruction line is tokenized by the rules in section 3, then
+decoded by matching the first token exactly against the table below. Matching
+is case-sensitive; all mnemonics are lowercase.</p>
+<p>Operand columns use the resolvers from section 6:</p>
+<ul>
+<li><code>REG</code> = <code>resolve_param_reg</code></li>
+<li><code>PARAM</code> = <code>resolve_param</code></li>
+<li><code>TARGET</code> = <code>resolve_param_u64_or_hash</code></li>
+</ul>
+<p>Missing required operands produce <code>InvalidOrMissingParameter</code>. Extra tokens
+are ignored. For example, <code>halt anything</code> is still <code>Halt</code>, and
+<code>ret 1 2 3</code> is still <code>Ret</code>.</p>
+<p>The scanner has no mnemonic named <code>pass</code>. <code>Instruction::Pass</code> is emitted only
+for preprocessor lines (the <code>&quot;&quot;</code> match arm in <code>instruction_from_string</code> is
+unreachable from normal tokenization because empty tokens are never emitted).</p>
+<h3 id="71-instruction-table">7.1 Instruction table</h3>
+<table>
+<thead>
+<tr>
+<th>Mnemonic(s)</th>
+<th>Operands</th>
+<th>Rust variant</th>
+<th style="text-align:right">Opcode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Read</code></td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td><code>write</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Write</code></td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Check</code></td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td><code>alloc</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Alloc</code></td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td><code>realloc</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Realloc</code></td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td><code>free</code></td>
+<td><code>PARAM</code></td>
+<td><code>Free</code></td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td><code>vlen</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Vlen</code></td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td><code>readw</code> / <code>oread</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>ReadW</code></td>
+<td style="text-align:right">17</td>
+</tr>
+<tr>
+<td><code>writew</code> / <code>owrite</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>WriteW</code></td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td><code>palloc</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Palloc</code></td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td><code>prealloc</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Prealloc</code></td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td><code>pfree</code></td>
+<td><code>PARAM</code></td>
+<td><code>Pfree</code></td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td><code>pcheck</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Pcheck</code></td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td><code>pread</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Pread</code></td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td><code>pwrite</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Pwrite</code></td>
+<td style="text-align:right">26</td>
+</tr>
+<tr>
+<td><code>preadw</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>PreadW</code></td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td><code>pwritew</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>PwriteW</code></td>
+<td style="text-align:right">28</td>
+</tr>
+<tr>
+<td><code>pvlen</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Pvlen</code></td>
+<td style="text-align:right">29</td>
+</tr>
+<tr>
+<td><code>powner</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Powner</code></td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Add</code></td>
+<td style="text-align:right">41</td>
+</tr>
+<tr>
+<td><code>sub</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Sub</code></td>
+<td style="text-align:right">42</td>
+</tr>
+<tr>
+<td><code>mult</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Mult</code></td>
+<td style="text-align:right">43</td>
+</tr>
+<tr>
+<td><code>div</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Div</code></td>
+<td style="text-align:right">44</td>
+</tr>
+<tr>
+<td><code>mod</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Mod</code></td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td><code>lshift</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Lshift</code></td>
+<td style="text-align:right">46</td>
+</tr>
+<tr>
+<td><code>rshift</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Rshift</code></td>
+<td style="text-align:right">47</td>
+</tr>
+<tr>
+<td><code>sqrt</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Sqrt</code></td>
+<td style="text-align:right">48</td>
+</tr>
+<tr>
+<td><code>fadd</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Fadd</code></td>
+<td style="text-align:right">51</td>
+</tr>
+<tr>
+<td><code>fsub</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Fsub</code></td>
+<td style="text-align:right">52</td>
+</tr>
+<tr>
+<td><code>fmult</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Fmult</code></td>
+<td style="text-align:right">53</td>
+</tr>
+<tr>
+<td><code>fdiv</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Fdiv</code></td>
+<td style="text-align:right">54</td>
+</tr>
+<tr>
+<td><code>fmod</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Fmod</code></td>
+<td style="text-align:right">55</td>
+</tr>
+<tr>
+<td><code>fsqrt</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Fsqrt</code></td>
+<td style="text-align:right">56</td>
+</tr>
+<tr>
+<td><code>finv</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Finv</code></td>
+<td style="text-align:right">57</td>
+</tr>
+<tr>
+<td><code>eq</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Eq</code></td>
+<td style="text-align:right">61</td>
+</tr>
+<tr>
+<td><code>neq</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Neq</code></td>
+<td style="text-align:right">62</td>
+</tr>
+<tr>
+<td><code>lt</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Lt</code></td>
+<td style="text-align:right">63</td>
+</tr>
+<tr>
+<td><code>gt</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Gt</code></td>
+<td style="text-align:right">64</td>
+</tr>
+<tr>
+<td><code>lte</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Lte</code></td>
+<td style="text-align:right">65</td>
+</tr>
+<tr>
+<td><code>gte</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Gte</code></td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td><code>and</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>And</code></td>
+<td style="text-align:right">67</td>
+</tr>
+<tr>
+<td><code>or</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Or</code></td>
+<td style="text-align:right">68</td>
+</tr>
+<tr>
+<td><code>xor</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Xor</code></td>
+<td style="text-align:right">69</td>
+</tr>
+<tr>
+<td><code>not</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Not</code></td>
+<td style="text-align:right">70</td>
+</tr>
+<tr>
+<td><code>feq</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Feq</code></td>
+<td style="text-align:right">81</td>
+</tr>
+<tr>
+<td><code>fneq</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Fneq</code></td>
+<td style="text-align:right">82</td>
+</tr>
+<tr>
+<td><code>flt</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Flt</code></td>
+<td style="text-align:right">83</td>
+</tr>
+<tr>
+<td><code>fgt</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Fgt</code></td>
+<td style="text-align:right">84</td>
+</tr>
+<tr>
+<td><code>flte</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Flte</code></td>
+<td style="text-align:right">85</td>
+</tr>
+<tr>
+<td><code>fgte</code></td>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>Fgte</code></td>
+<td style="text-align:right">86</td>
+</tr>
+<tr>
+<td><code>jmp</code></td>
+<td><code>TARGET</code></td>
+<td><code>Jmp</code></td>
+<td style="text-align:right">91</td>
+</tr>
+<tr>
+<td><code>jif</code></td>
+<td><code>REG TARGET</code></td>
+<td><code>Jif</code></td>
+<td style="text-align:right">92</td>
+</tr>
+<tr>
+<td><code>jnif</code></td>
+<td><code>REG TARGET</code></td>
+<td><code>Jnif</code></td>
+<td style="text-align:right">93</td>
+</tr>
+<tr>
+<td><code>call</code></td>
+<td><code>TARGET</code></td>
+<td><code>Call</code></td>
+<td style="text-align:right">94</td>
+</tr>
+<tr>
+<td><code>ret</code></td>
+<td>none</td>
+<td><code>Ret</code></td>
+<td style="text-align:right">95</td>
+</tr>
+<tr>
+<td><code>ecall</code></td>
+<td><code>TARGET TARGET</code></td>
+<td><code>Ecall</code></td>
+<td style="text-align:right">96</td>
+</tr>
+<tr>
+<td><code>push</code></td>
+<td><code>PARAM</code></td>
+<td><code>Push</code></td>
+<td style="text-align:right">97</td>
+</tr>
+<tr>
+<td><code>pop</code></td>
+<td><code>REG</code></td>
+<td><code>Pop</code></td>
+<td style="text-align:right">98</td>
+</tr>
+<tr>
+<td><code>mov</code></td>
+<td><code>REG PARAM</code></td>
+<td><code>Mov</code></td>
+<td style="text-align:right">101</td>
+</tr>
+<tr>
+<td><code>itof</code></td>
+<td><code>REG REG</code></td>
+<td><code>Itof</code></td>
+<td style="text-align:right">102</td>
+</tr>
+<tr>
+<td><code>ftoi</code></td>
+<td><code>REG REG</code></td>
+<td><code>Ftoi</code></td>
+<td style="text-align:right">103</td>
+</tr>
+<tr>
+<td><code>syscallh</code></td>
+<td><code>TARGET PARAM PARAM</code></td>
+<td><code>SyscallH</code></td>
+<td style="text-align:right">104</td>
+</tr>
+<tr>
+<td><code>syscall1</code></td>
+<td><code>TARGET PARAM PARAM</code></td>
+<td><code>Syscall1</code></td>
+<td style="text-align:right">105</td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td><code>REG TARGET</code></td>
+<td><code>Import</code></td>
+<td style="text-align:right">106</td>
+</tr>
+<tr>
+<td><code>halt</code></td>
+<td>none</td>
+<td><code>Halt</code></td>
+<td style="text-align:right">111</td>
+</tr>
+<tr>
+<td><code>panic</code></td>
+<td><code>TARGET PARAM</code></td>
+<td><code>Panic</code></td>
+<td style="text-align:right">112</td>
+</tr>
+<tr>
+<td><code>assert</code></td>
+<td><code>REG TARGET PARAM</code></td>
+<td><code>Assert</code></td>
+<td style="text-align:right">113</td>
+</tr>
+</tbody>
+</table>
+<p><code>readw</code>/<code>oread</code> and <code>writew</code>/<code>owrite</code> are the only mnemonic aliases. There is
+no <code>mul</code>, <code>fmul</code>, <code>shl</code>, <code>shr</code>, <code>pass</code>, <code>nop</code>, or inline <code>label</code> mnemonic.</p>
+<h3 id="72-operand-storage">7.2 Operand storage</h3>
+<p><code>InstrParam</code> is either <code>Register(u8)</code> or <code>Value(u64)</code>. When an instruction is
+later assembled:</p>
+<ul>
+<li><code>InstrParam::Register</code> has parameter opcode <code>16</code>.</li>
+<li><code>InstrParam::Value</code> has parameter opcode <code>32</code>.</li>
+<li>Fixed <code>u8</code> register operands use opcode <code>1</code>.</li>
+<li>Fixed <code>u64</code> operands (targets/hashes) use opcode <code>8</code>.</li>
+<li><code>Pass</code> has no operands.</li>
+</ul>
+<p>The opcode numbers above come from <code>Instruction::to_opcode()</code> and
+<code>Instruction::param_opcode()</code> in <a href="bedrock-rust/src/vm.rs"><code>bedrock-rust/src/vm.rs</code></a>.
+The scanner only produces the <code>Instruction</code> values; assembly is a separate
+stage.</p>
+<h2 id="8-errors">8. Errors</h2>
+<p>The scanner returns <code>Result&lt;_, BuildError&gt;</code>. <code>BuildError</code> holds:</p>
+<ul>
+<li><code>BuildErrorKind</code></li>
+<li>an optional 1-based line number</li>
+</ul>
+<p>Relevant kinds:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UnkownInstruction</code></td>
+<td>First token of a normal line is not in the instruction table. (Spelling in the source is <code>Unkown</code>, not <code>Unknown</code>.)</td>
+</tr>
+<tr>
+<td><code>InvalidParameter</code></td>
+<td>Unknown preprocessor directive; malformed register; malformed number; failed symbol/float parse; invalid blob byte.</td>
+</tr>
+<tr>
+<td><code>InvalidOrMissingParameter</code></td>
+<td>A required operand or directive name is missing; a <code>:string</code>/<code>:buff</code> value token list is empty.</td>
+</tr>
+<tr>
+<td><code>FileSizeLT0</code></td>
+<td>Defensive char lookup failure; not reachable for a well-formed <code>Vec&lt;char&gt;</code> iteration.</td>
+</tr>
+<tr>
+<td><code>DuplicateVMId</code></td>
+<td><code>VM::new</code> sees an ID already registered in <code>GlobalState</code>. No line number.</td>
+</tr>
+</tbody>
+</table>
+<p>Line numbers are attached with <code>BuildError::at_line(line_number)</code>, which only
+sets the line if one is not already present. Instruction decode errors are
+reported on the line being finalized. <code>:buff</code> number errors are reported on
+the stored line of the <code>:buff</code> directive.</p>
+<p>A missing required operand is an error; there are no optional operands. Extra
+tokens after the last operand a mnemonic reads are simply ignored.</p>
+<h2 id="9-worked-example">9. Worked example</h2>
+<p>Source:</p>
+<pre class="hljs"><code><div>:string greeting &quot;hello world&quot;
+:buff data 0x41 66 67.9
+
+:label start
+mov r1 .greeting
+mov r2 .data
+jmp .start
+</div></code></pre>
+<p>Scanning produces the following instruction list:</p>
+<pre class="hljs"><code><div>0: Pass                          &lt;- :string
+1: Pass                          &lt;- :buff
+2: Pass                          &lt;- :label start
+3: Mov(1, Value(hash(&quot;greeting&quot;)))
+4: Mov(2, Value(hash(&quot;data&quot;)))
+5: Jmp(hash(&quot;start&quot;))
+</div></code></pre>
+<p>The returned label map is:</p>
+<pre class="hljs"><code><div>{ hash(&quot;start&quot;): 2 }
+</div></code></pre>
+<p>The VM's private RAM contains:</p>
+<pre class="hljs"><code><div>hash(&quot;greeting&quot;) -&gt; b&quot;hello world&quot;
+hash(&quot;data&quot;)     -&gt; [0x41, 66, 67]
+</div></code></pre>
+<p>Note:</p>
+<ul>
+<li>The blank line between <code>:buff</code> and <code>:label</code> produces nothing and does not
+shift the label index.</li>
+<li>The label index is <code>2</code>, the position of its own <code>Pass</code>, not <code>3</code> (the <code>mov</code>)
+and not the source line number <code>4</code>.</li>
+<li><code>mov r2 :data</code> would be rejected: <code>:data</code> is a <code>TARGET</code> form, and <code>mov</code>'s
+second operand is a <code>PARAM</code>. That is why the example uses <code>mov r2 .data</code>.</li>
+<li><code>jmp .start</code> and <code>jmp :start</code> both hash the bare name <code>start</code> and are
+equivalent.</li>
+</ul>
+<h2 id="10-exact-language-summary">10. Exact language summary</h2>
+<p>The accepted language is a line-oriented assembly DSL with these properties:</p>
+<ul>
+<li>Lines end with <code>\n</code>, <code>\r</code>, or <code>\r\n</code>.</li>
+<li>The only state carried between lines is the label/memory declaration list
+and the output instruction list.</li>
+<li>A line whose first character is <code>:</code> is classified as a preprocessor line;
+on a successful parse it contributes one <code>Pass</code> instruction.</li>
+<li>A normal line is a whitespace-separated mnemonic plus operands.</li>
+<li>Tokens are split on space/tab outside quotes. Quotes toggle and are retained;
+they are not general string delimiters and support no escapes.</li>
+<li>Blank and whitespace-only lines are ignored.</li>
+<li>Comments do not exist.</li>
+<li>Instruction and directive names are lowercase and case-sensitive.</li>
+<li>Registers are <code>r0</code> through <code>r255</code>.</li>
+<li>Values may be <code>.symbol</code>, <code>rN</code>, <code>0x</code>/<code>0X</code> hexadecimal, dotted floats, or
+decimal integers (signed or unsigned).</li>
+<li>Targets may be <code>:symbol</code>, <code>.symbol</code>, hexadecimal, or unsigned decimal.</li>
+<li>Labels are declared only with <code>:label name</code> and resolve to instruction
+indices. Labels are not inline statements.</li>
+<li>Memory is declared only with <code>:string name value...</code> and
+<code>:buff name byte...</code>; both are inserted into <code>vm.vi_ram</code> under the FNV-1a
+hash of the name.</li>
+<li>There is no validation that a label name or memory name was ever declared;
+a reference is simply a hash. There is also no duplicate-definition error.</li>
+</ul>
+<h2 id="11-rust-vs-c-implementation-notes">11. Rust vs. C# implementation notes</h2>
+<p>The C# port in <a href="csharp/Scanner.cs"><code>csharp/Scanner.cs</code></a> implements the same
+language with the following interface and minor differences:</p>
+<ul>
+<li>Rust returns <code>(VM, Vec&lt;Instruction&gt;, HashMap&lt;u64, usize&gt;)</code>.
+C# returns <code>(VM, List&lt;Instruction&gt;)</code> and stores the label map in
+<code>VM.LabelIndexs</code> instead.</li>
+<li>Rust uses <code>Vec&lt;char&gt;</code> (Unicode scalar values) and <code>chars().count()</code>-style
+indexing. C# uses UTF-16 <code>string</code> indexing and <code>text.Length</code>. For ASCII
+source the behavior is identical; for non-BMP characters the internal index
+units differ, though token content is preserved.</li>
+<li>Both use <code>instructions.Count</code> / <code>instructions.len()</code> as the label index
+before pushing the preprocessor <code>Pass</code>, so blank-line handling is the same
+in the current code.</li>
+<li>Rust's <code>:buff</code> apply step uses <code>str::split_whitespace</code>, which splits on
+Unicode whitespace. C# splits only on space and tab. For ordinary ASCII
+blobs the results match.</li>
+<li>Rust uses <code>BuildError</code>/<code>Result</code>; C# throws <code>BuildErrorException</code>.
+The Rust spelling <code>UnkownInstruction</code> corresponds to C#'s
+<code>UnknownInstruction</code>.</li>
+<li>In <code>:string</code>, Rust removes the outer quotes with <code>strip_prefix</code> /
+<code>strip_suffix</code>. C# checks <code>StartsWith</code> / <code>EndsWith</code> and then calls
+<code>Substring(1, raw.Length - 2)</code>. Degenerate inputs such as a single quote
+character are handled differently: Rust leaves the quote in place, while
+C# can throw an argument-range exception. For normal quoted strings the
+result is the same.</li>
+<li>Rust has an unused <code>preprocess_lines()</code> function. It has no C# equivalent
+behavior.</li>
+<li>Both hash names and symbols with FNV-1a 64 over UTF-8 bytes after stripping
+the leading <code>.</code> or <code>:</code> where applicable. Directive declaration names are
+hashed verbatim in both.</li>
+</ul>
+<h2 id="12-common-pitfalls">12. Common pitfalls</h2>
+<ol>
+<li><strong>Colon must be in column 1.</strong> <code> :label x</code> is not a label; it is a normal
+line whose first token is <code>:label</code>, and it fails with <code>UnkownInstruction</code>.</li>
+<li><strong>No comments.</strong> <code>mov r1 1 # set r1</code> parses <code>mov</code> and ignores the extra
+tokens, so it happens to work, but <code># comment</code> on its own is an unknown
+instruction line, and a <code>#</code> before a real instruction breaks it.</li>
+<li><strong>No inline labels.</strong> Use a separate <code>:label name</code> line.</li>
+<li><strong>Quotes are not escapes.</strong> <code>:string s &quot;a\&quot;b&quot;</code> does not interpret <code>\&quot;</code> as
+an escaped quote. The quote characters only toggle the tokenizer state and
+are retained, so the stored value is the literal text <code>a\&quot;b</code> (backslash
+included).</li>
+<li><strong><code>:buff</code> quotes are not stripped.</strong> <code>:buff b &quot;1 2&quot;</code> fails to parse <code>&quot;1</code>
+and <code>2&quot;</code> as numbers.</li>
+<li><strong>Floats require a dot.</strong> <code>1e3</code> is not a float in <code>PARAM</code>; it is an integer
+parse failure.</li>
+<li><strong><code>.5</code> is a symbol, not a float.</strong> The dot-prefix rule runs first.</li>
+<li><strong><code>TARGET</code> is not <code>PARAM</code>.</strong> <code>jmp r1</code> fails; use a literal, <code>:name</code>, <code>.name</code>,
+or hex.</li>
+<li><strong>Directive names are literal.</strong> <code>:string foo</code> creates <code>hash(&quot;foo&quot;)</code>;
+<code>:string .foo</code> creates <code>hash(&quot;.foo&quot;)</code> and will not match <code>.foo</code>.</li>
+<li><strong>Labels point at <code>Pass</code>.</strong> A label on a preprocessor line resolves to the
+<code>Pass</code> for that line, which is a no-op and then execution continues.</li>
+</ol>
+<h2 id="13-formal-language-rules-scanner-and-processor">13. Formal language rules (scanner and processor)</h2>
+<h3 id="131-what-the-scanner-and-processor-are-written-in">13.1 What the scanner and processor are written in</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Reference implementation</th>
+<th>Ports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scanner</td>
+<td>Rust: <a href="bedrock-rust/src/scanner.rs"><code>bedrock-rust/src/scanner.rs</code></a></td>
+<td>C#: <a href="csharp/Scanner.cs"><code>csharp/Scanner.cs</code></a>; there is no Kotlin scanner</td>
+</tr>
+<tr>
+<td>Processor (VM)</td>
+<td>Rust: <a href="bedrock-rust/src/vm.rs"><code>bedrock-rust/src/vm.rs</code></a>, plus <code>math.rs</code>, <code>memory.rs</code>, <code>control.rs</code></td>
+<td>C#: <a href="csharp/VM.cs"><code>csharp/VM.cs</code></a>; Kotlin: <a href="kotlin/lib/src/main/kotlin/org/bedrockBytecode/engine/VM.kt"><code>kotlin/lib/src/main/kotlin/org/bedrockBytecode/engine/VM.kt</code></a></td>
+</tr>
+<tr>
+<td>Assembler</td>
+<td>Rust: <a href="bedrock-rust/src/assembler.rs"><code>bedrock-rust/src/assembler.rs</code></a></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The rest of this section describes the <strong>input languages</strong> of those
+components, not their implementation languages, in the style of formal
+languages and automata theory (FLAT): alphabet, lexical grammar, syntactic
+grammar, recognizer, and Chomsky class. In the Rust source the processor's
+in-memory input is a <code>Vec&lt;Instruction&gt;</code>; the bytecode form is produced by the
+assembler and is not yet decoded by the VM.</p>
+<h3 id="132-scanner-language-bdt-source-text">13.2 Scanner language: <code>.bdt</code> source text</h3>
+<h4 id="alphabet-and-lexical-elements">Alphabet and lexical elements</h4>
+<p>Let Σ be the set of Unicode scalar values that Rust <code>char</code> can hold. The CLI
+first decodes the file as UTF-8 and then collects it into <code>Vec&lt;char&gt;</code>, so the
+scanner itself works over scalar values, not bytes.</p>
+<pre class="hljs"><code><div>WS    = { U+0020 space, U+0009 tab }
+EOL   = &quot;\n&quot; | &quot;\r&quot; | &quot;\r\n&quot;
+CHAR  = Σ \ { U+000A, U+000D }
+BARE  = CHAR \ (WS ∪ { '&quot;' })
+</div></code></pre>
+<p>A line is implicitly terminated by <code>EOL</code> or by end-of-file, so the last line
+does not need a trailing line ending.</p>
+<h4 id="tokenizer-finite-state-transducer">Tokenizer (finite-state transducer)</h4>
+<p>Tokenization is a two-state deterministic finite-state transducer. The state
+is only the quote flag; the line-start flag, the preprocessor flag, and the
+current token buffer are separate registers.</p>
+<table>
+<thead>
+<tr>
+<th>Current state</th>
+<th>Input</th>
+<th>Action</th>
+<th>Next state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>outside quotes</td>
+<td><code>WS</code></td>
+<td>emit <code>cur</code> if non-empty, clear it</td>
+<td>outside quotes</td>
+</tr>
+<tr>
+<td>outside quotes</td>
+<td><code>&quot;</code></td>
+<td>append <code>&quot;</code></td>
+<td>inside quotes</td>
+</tr>
+<tr>
+<td>outside quotes</td>
+<td>any <code>BARE</code></td>
+<td>append</td>
+<td>outside quotes</td>
+</tr>
+<tr>
+<td>inside quotes</td>
+<td><code>WS</code></td>
+<td>append</td>
+<td>inside quotes</td>
+</tr>
+<tr>
+<td>inside quotes</td>
+<td><code>&quot;</code></td>
+<td>append <code>&quot;</code></td>
+<td>outside quotes</td>
+</tr>
+<tr>
+<td>inside quotes</td>
+<td>any <code>BARE</code></td>
+<td>append</td>
+<td>inside quotes</td>
+</tr>
+<tr>
+<td>either</td>
+<td><code>\n</code> or <code>\r</code></td>
+<td>emit <code>cur</code> if non-empty, clear it, end line</td>
+<td>outside quotes</td>
+</tr>
+</tbody>
+</table>
+<p><code>\r\n</code> is consumed as one line ending. Empty tokens are never emitted. A
+newline always resets the quote state, so a quoted region cannot cross a line.</p>
+<p>A token is therefore described by</p>
+<pre class="hljs"><code><div>&lt;token&gt;      ::= &lt;unit&gt; { &lt;unit&gt; }
+&lt;unit&gt;       ::= &lt;bare&gt; | &lt;quoted&gt;
+&lt;quoted&gt;     ::= '&quot;' { &lt;qchar&gt; } '&quot;'      (* closed *)
+               | '&quot;' { &lt;qchar&gt; }          (* unclosed at end of line *)
+&lt;qchar&gt;      ::= &lt;bare&gt; | &quot; &quot; | &quot;\t&quot;
+&lt;bare&gt;       ::= ? any character other than space, tab, CR, LF, or '&quot;' ? ;
+</div></code></pre>
+<p>Quotes are retained in the token and are not string delimiters. There is no
+escape rule and no comment syntax.</p>
+<h4 id="line-grammar">Line grammar</h4>
+<pre class="hljs"><code><div>&lt;file&gt;      ::= { &lt;line&gt; } ;
+&lt;line&gt;      ::= &lt;blank&gt; | &lt;preproc&gt; | &lt;instr&gt; ;
+&lt;blank&gt;     ::= { &lt;ws&gt; } &lt;eol&gt; ;
+&lt;ws&gt;        ::= &quot; &quot; | &quot;\t&quot; ;
+
+&lt;preproc&gt;   ::= ':' { &lt;ws&gt; } &lt;directive&gt; { &lt;ws&gt;+ &lt;token&gt; } &lt;eol&gt;
+              | ':' { &lt;ws&gt; } &lt;eol&gt; ;       (* ':' alone is a valid Pass line *)
+
+&lt;directive&gt; ::= &quot;string&quot; &lt;ws&gt;+ &lt;token&gt; &lt;ws&gt;+ &lt;token&gt; { &lt;ws&gt;+ &lt;token&gt; }
+              | &quot;buff&quot;   &lt;ws&gt;+ &lt;token&gt; &lt;ws&gt;+ &lt;token&gt; { &lt;ws&gt;+ &lt;token&gt; }
+              | &quot;label&quot;  &lt;ws&gt;+ &lt;token&gt; { &lt;ws&gt;+ &lt;token&gt; } ;
+
+&lt;instr&gt;     ::= { &lt;ws&gt; } &lt;mnemonic&gt; &lt;args&gt; { &lt;ws&gt;+ &lt;token&gt; } &lt;eol&gt; ;
+</div></code></pre>
+<p><code>&lt;preproc&gt;</code> is only available when <code>:</code> is the literal first character of the
+line (column 1). A leading space or tab makes the line an <code>&lt;instr&gt;</code> line
+instead. <code>&lt;blank&gt;</code> covers both empty lines and whitespace-only lines. Extra
+tokens after the operands an instruction declares are accepted and ignored,
+which is why <code>&lt;instr&gt;</code> ends with <code>{ &lt;ws&gt;+ &lt;token&gt; }</code>.</p>
+<p>The <code>directive</code> and <code>mnemonic</code> names are lowercase and case-sensitive. The
+directive names are exactly <code>string</code>, <code>buff</code>, and <code>label</code>. The instruction
+names are the table in section 7.1.</p>
+<h4 id="operand-grammar">Operand grammar</h4>
+<pre class="hljs"><code><div>&lt;REG&gt;    ::= 'r' &lt;decimal-u8&gt;                    (* 0 ..= 255 *)
+
+&lt;PARAM&gt;  ::= '.' &lt;symbol&gt;                        (1)
+           | 'r' &lt;decimal-u8&gt;                    (2)
+           | ( &quot;0x&quot; | &quot;0X&quot; ) &lt;hex-u64&gt;           (3)
+           | &lt;float-literal&gt;                     (4)
+           | &lt;integer-literal&gt; ;                 (5)
+
+&lt;TARGET&gt; ::= ( ':' | '.' ) &lt;symbol&gt;              (1)
+           | ( &quot;0x&quot; | &quot;0X&quot; ) &lt;hex-u64&gt;           (2)
+           | &lt;decimal-u64&gt; ;                     (3)
+
+&lt;symbol&gt; ::= ? the rest of the token after the prefix; may be empty ? ;
+</div></code></pre>
+<p>The terminal classes are:</p>
+<pre class="hljs"><code><div>&lt;decimal&gt;         ::= &lt;digit&gt; { &lt;digit&gt; } ;
+&lt;digit&gt;           ::= &quot;0&quot; | &quot;1&quot; | ... | &quot;9&quot; ;
+&lt;unsigned-dec&gt;    ::= [ &quot;+&quot; ] &lt;decimal&gt; ;       (* Rust integer parse accepts '+' *)
+&lt;decimal-u8&gt;      ::= &lt;unsigned-dec&gt; ;           (* value 0 ..= 255 *)
+&lt;decimal-u64&gt;     ::= &lt;unsigned-dec&gt; ;           (* value 0 ..= 2^64 - 1 *)
+&lt;hex-u64&gt;         ::= [ &quot;+&quot; ] &lt;hex-digit&gt; { &lt;hex-digit&gt; } ;
+&lt;hex-digit&gt;       ::= &lt;digit&gt; | &quot;a&quot;..&quot;f&quot; | &quot;A&quot;..&quot;F&quot; ;
+&lt;integer-literal&gt; ::= [ &quot;+&quot; | &quot;-&quot; ] &lt;decimal&gt; ;
+&lt;float-literal&gt;   ::= ? any token containing &quot;.&quot; that Rust's f64 parser accepts ? ;
+</div></code></pre>
+<p><code>&lt;float-literal&gt;</code> is regular in form (sign, digits, one dot, optional exponent);
+the &quot;Rust accepts it&quot; part is a parse check. A token starting with <code>.</code> reaches
+the symbol rule first, and a token starting with <code>r</code> or <code>0x</code> commits before the
+float rule. Hex digits after <code>0x</code>/<code>0X</code> may also start with <code>+</code>, because
+<code>from_str_radix</code> accepts it.</p>
+<p>The numbering is an <strong>ordered choice</strong>, matching the code in section 6. The
+first matching prefix commits: <code>.5</code> is a symbol (rule 1), <code>r1.5</code> fails in the
+register rule (rule 2) instead of becoming a float, <code>0x1.5</code> fails in the hex
+rule (rule 3), and <code>1e3</code> never reaches the float rule because it has no dot.</p>
+<p><code>PARAM</code> accepts registers, symbols, hexadecimal, dotted floats, and signed or
+unsigned decimal integers. <code>TARGET</code> accepts only symbols, hexadecimal, and
+unsigned decimal. Integers are tried as <code>i64</code> first and then <code>u64</code>; floats are
+stored as their IEEE-754 bit pattern.</p>
+<p>Each mnemonic has a fixed operand signature:</p>
+<table>
+<thead>
+<tr>
+<th>Signature</th>
+<th>Mnemonics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ε</code> (none)</td>
+<td><code>ret</code>, <code>halt</code></td>
+</tr>
+<tr>
+<td><code>REG</code></td>
+<td><code>pop</code></td>
+</tr>
+<tr>
+<td><code>PARAM</code></td>
+<td><code>free</code>, <code>pfree</code>, <code>push</code></td>
+</tr>
+<tr>
+<td><code>TARGET</code></td>
+<td><code>jmp</code>, <code>call</code></td>
+</tr>
+<tr>
+<td><code>REG REG</code></td>
+<td><code>itof</code>, <code>ftoi</code></td>
+</tr>
+<tr>
+<td><code>REG PARAM</code></td>
+<td><code>alloc</code>, <code>realloc</code>, <code>vlen</code>, <code>palloc</code>, <code>prealloc</code>, <code>pvlen</code>, <code>powner</code>, <code>add</code>, <code>sub</code>, <code>mult</code>, <code>div</code>, <code>mod</code>, <code>lshift</code>, <code>rshift</code>, <code>sqrt</code>, <code>fadd</code>, <code>fsub</code>, <code>fmult</code>, <code>fdiv</code>, <code>fmod</code>, <code>fsqrt</code>, <code>finv</code>, <code>not</code>, <code>mov</code></td>
+</tr>
+<tr>
+<td><code>REG TARGET</code></td>
+<td><code>jif</code>, <code>jnif</code>, <code>import</code></td>
+</tr>
+<tr>
+<td><code>REG PARAM PARAM</code></td>
+<td><code>read</code>, <code>write</code>, <code>check</code>, <code>readw</code>, <code>oread</code>, <code>writew</code>, <code>owrite</code>, <code>pcheck</code>, <code>pread</code>, <code>pwrite</code>, <code>preadw</code>, <code>pwritew</code>, <code>eq</code>, <code>neq</code>, <code>lt</code>, <code>gt</code>, <code>lte</code>, <code>gte</code>, <code>and</code>, <code>or</code>, <code>xor</code>, <code>feq</code>, <code>fneq</code>, <code>flt</code>, <code>fgt</code>, <code>flte</code>, <code>fgte</code></td>
+</tr>
+<tr>
+<td><code>TARGET TARGET</code></td>
+<td><code>ecall</code></td>
+</tr>
+<tr>
+<td><code>TARGET PARAM</code></td>
+<td><code>panic</code></td>
+</tr>
+<tr>
+<td><code>TARGET PARAM PARAM</code></td>
+<td><code>syscallh</code>, <code>syscall1</code></td>
+</tr>
+<tr>
+<td><code>REG TARGET PARAM</code></td>
+<td><code>assert</code></td>
+</tr>
+</tbody>
+</table>
+<p>Formally, for a signature <code>σ1 σ2 ... σk</code>, the accepted line is</p>
+<pre class="hljs"><code><div>&lt;mnemonic&gt; &lt;ws&gt;+ &lt;σ1&gt; &lt;ws&gt;+ &lt;σ2&gt; ... &lt;ws&gt;+ &lt;σk&gt; { &lt;ws&gt;+ &lt;token&gt; } &lt;eol&gt;
+</div></code></pre>
+<p>with the types above substituted for each <code>σi</code>.</p>
+<h4 id="recognizer-and-chomsky-class">Recognizer and Chomsky class</h4>
+<p>The quote-tracking part of the tokenizer is a two-state DFA; the line-start
+and preprocessor flags add only a constant number of states, so the whole
+lexer is still finite-state. The line parser is a finite dispatch on the
+mnemonic followed by regular operand parsing. A file is a finite concatenation
+of lines.</p>
+<p>Therefore the <strong>syntactic</strong> source language is regular (type 3 in the Chomsky
+hierarchy): there is no nesting, no balanced-delimiter rule, quotes toggle but
+do not nest, and a label does not have to be declared before it is referenced.
+The scanner keeps unbounded data (<code>instructions</code>, symbol maps), but that is
+storage, not a constraint on which strings belong to the language.</p>
+<p>Value-range checks (<code>u8</code>, <code>u64</code>, <code>f64</code> parsing), duplicate VM IDs, unknown
+mnemonics, and unknown directives are semantic predicates layered on top of
+the grammar. They are deterministic checks performed by the scanner; they do
+not make the language context-free.</p>
+<h3 id="133-processor-language-instruction-stream-and-bytecode">13.3 Processor language: instruction stream and bytecode</h3>
+<p>The processor has two representations:</p>
+<ol>
+<li>the in-memory <code>Vec&lt;Instruction&gt;</code> executed by <code>VM::run</code>, and</li>
+<li>the serialized bytecode produced by <code>assembler::assemble</code> (the current VM
+does not decode it yet).</li>
+</ol>
+<h4 id="in-memory-instruction-language">In-memory instruction language</h4>
+<pre class="hljs"><code><div>&lt;Program&gt;     ::= &lt;Instruction&gt;*
+&lt;Instruction&gt; ::= Pass
+                | Read(&lt;Reg&gt;, &lt;Param&gt;, &lt;Param&gt;)
+                | ...
+                | Assert(&lt;Reg&gt;, &lt;Value&gt;, &lt;Param&gt;)
+&lt;Reg&gt;         ::= u8                              (* 0 ..= 255 *)
+&lt;Param&gt;       ::= Reg(&lt;Reg&gt;) | Value(u64)
+&lt;Value&gt;       ::= u64
+</div></code></pre>
+<p>The constructor argument patterns are:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Instructions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>()</code></td>
+<td><code>Pass</code>, <code>Ret</code>, <code>Halt</code></td>
+</tr>
+<tr>
+<td><code>(Reg)</code></td>
+<td><code>Pop</code></td>
+</tr>
+<tr>
+<td><code>(Param)</code></td>
+<td><code>Free</code>, <code>Pfree</code>, <code>Push</code></td>
+</tr>
+<tr>
+<td><code>(Value)</code></td>
+<td><code>Jmp</code>, <code>Call</code></td>
+</tr>
+<tr>
+<td><code>(Reg, Reg)</code></td>
+<td><code>Itof</code>, <code>Ftoi</code></td>
+</tr>
+<tr>
+<td><code>(Reg, Param)</code></td>
+<td><code>Alloc</code>, <code>Realloc</code>, <code>Vlen</code>, <code>Palloc</code>, <code>Prealloc</code>, <code>Pvlen</code>, <code>Powner</code>, <code>Add</code>, <code>Sub</code>, <code>Mult</code>, <code>Div</code>, <code>Mod</code>, <code>Lshift</code>, <code>Rshift</code>, <code>Sqrt</code>, <code>Fadd</code>, <code>Fsub</code>, <code>Fmult</code>, <code>Fdiv</code>, <code>Fmod</code>, <code>Fsqrt</code>, <code>Finv</code>, <code>Not</code>, <code>Mov</code></td>
+</tr>
+<tr>
+<td><code>(Reg, Value)</code></td>
+<td><code>Jif</code>, <code>Jnif</code>, <code>Import</code></td>
+</tr>
+<tr>
+<td><code>(Reg, Param, Param)</code></td>
+<td><code>Read</code>, <code>Write</code>, <code>Check</code>, <code>ReadW</code>, <code>WriteW</code>, <code>Pcheck</code>, <code>Pread</code>, <code>Pwrite</code>, <code>PreadW</code>, <code>PwriteW</code>, <code>Eq</code>, <code>Neq</code>, <code>Lt</code>, <code>Gt</code>, <code>Lte</code>, <code>Gte</code>, <code>And</code>, <code>Or</code>, <code>Xor</code>, <code>Feq</code>, <code>Fneq</code>, <code>Flt</code>, <code>Fgt</code>, <code>Flte</code>, <code>Fgte</code></td>
+</tr>
+<tr>
+<td><code>(Value, Value)</code></td>
+<td><code>Ecall</code></td>
+</tr>
+<tr>
+<td><code>(Value, Param)</code></td>
+<td><code>Panic</code></td>
+</tr>
+<tr>
+<td><code>(Value, Param, Param)</code></td>
+<td><code>SyscallH</code>, <code>Syscall1</code></td>
+</tr>
+<tr>
+<td><code>(Reg, Value, Param)</code></td>
+<td><code>Assert</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>InstrParam::Register</code> is a parameter that is read from <code>reg[n]</code> at execution
+time. <code>InstrParam::Value</code> is an immediate 64-bit value. Fixed <code>Reg</code> and
+<code>Value</code> fields are not <code>InstrParam</code> values; they are stored directly.</p>
+<h4 id="serialized-bytecode-grammar">Serialized bytecode grammar</h4>
+<p>All integers are little-endian. <code>version</code> is an <code>i32</code>; the remaining sizes are
+<code>u64</code>.</p>
+<pre class="hljs"><code><div>&lt;bytecode&gt;            ::= &lt;version&gt; &lt;label-count&gt; &lt;label&gt;* &lt;stream-length&gt; &lt;stream&gt;
+&lt;version&gt;             ::= i32 (4 bytes)
+&lt;label-count&gt;         ::= u64 (8 bytes)
+&lt;label&gt;               ::= &lt;hash&gt; &lt;offset&gt;
+&lt;hash&gt;                ::= u64 (8 bytes)
+&lt;offset&gt;              ::= u64 (8 bytes)   (* byte offset into &lt;stream&gt; *)
+&lt;stream-length&gt;       ::= u64 (8 bytes)   (* bytes after this field *)
+&lt;stream&gt;              ::= &lt;encoded-instruction&gt;*
+
+&lt;encoded-instruction&gt; ::= &lt;opcode&gt; &lt;descriptor&gt;* &lt;operand&gt;*
+&lt;opcode&gt;              ::= u8
+&lt;descriptor&gt;          ::= 1 | 8 | 16 | 32
+</div></code></pre>
+<p>The descriptor list is fixed by the opcode (<code>Instruction::param_opcode()</code> in
+section 7.2):</p>
+<table>
+<thead>
+<tr>
+<th>Descriptor</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>The next one byte is a fixed register operand.</td>
+</tr>
+<tr>
+<td><code>8</code></td>
+<td>The next eight bytes are a fixed <code>u64</code> operand.</td>
+</tr>
+<tr>
+<td><code>16</code></td>
+<td>The next one byte is a register parameter.</td>
+</tr>
+<tr>
+<td><code>32</code></td>
+<td>The next eight bytes are a value parameter.</td>
+</tr>
+</tbody>
+</table>
+<p>Operands follow their descriptors in the same order. Labels in the bytecode
+are keyed by hash and hold <strong>byte offsets</strong> into the instruction stream; this
+differs from the scanner's label map, which holds instruction indices. Labels
+are sorted by hash before writing so the output is deterministic.</p>
+<p>Example: <code>mov r1 42</code> followed by <code>halt</code> encodes as</p>
+<pre class="hljs"><code><div>101, 1, 32, 1, 42, 0, 0, 0, 0, 0, 0, 0, 111
+ |   |  |   |  +---------------------+  |
+ |   |  |   |        value 42          halt opcode
+ |   |  |   r1
+ |   |  value descriptor (32)
+ |   fixed register descriptor (1)
+ mov opcode
+</div></code></pre>
+<p>The instruction stream, once its instruction boundaries are known, is a
+regular language over bytes. The container is length-prefixed, so the raw
+byte-level format is recognized by a deterministic linear parser that honours
+the counts rather than by a context-free grammar in the strict Chomsky sense.</p>
+<h4 id="execution-rules">Execution rules</h4>
+<p>A processor configuration is</p>
+<pre class="hljs"><code><div>(pc, reg[256], vi_ram, stack, call_stack, state, global)
+</div></code></pre>
+<p>The run loop repeatedly fetches <code>program[pc]</code>, increments <code>pc</code>, and dispatches,
+while <code>pc &lt; |program|</code> and the state is <code>Running</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pass</code></td>
+<td>No effect.</td>
+</tr>
+<tr>
+<td><code>Jmp(h)</code></td>
+<td><code>pc = labels[h]</code>; missing hash is <code>InvalidJumpHash</code>.</td>
+</tr>
+<tr>
+<td><code>Jif(r, h)</code></td>
+<td>If <code>reg[r] == 1</code>, <code>pc = labels[h]</code>; otherwise continue.</td>
+</tr>
+<tr>
+<td><code>Jnif(r, h)</code></td>
+<td>If <code>reg[r] != 1</code>, <code>pc = labels[h]</code>; otherwise continue.</td>
+</tr>
+<tr>
+<td><code>Call(h)</code></td>
+<td>Push the next <code>pc</code>, then <code>pc = labels[h]</code>.</td>
+</tr>
+<tr>
+<td><code>Ret</code></td>
+<td>Pop <code>pc</code>; an empty call stack is <code>EmptyCallStack</code>.</td>
+</tr>
+<tr>
+<td><code>Halt</code></td>
+<td><code>state = Halted</code>; the run loop stops.</td>
+</tr>
+<tr>
+<td><code>Panic(code, msg)</code></td>
+<td><code>state = Panicked(code, message)</code>.</td>
+</tr>
+<tr>
+<td><code>Assert(r, code, msg)</code></td>
+<td>If <code>reg[r] == 0</code>, <code>state = Panicked(code, message)</code>.</td>
+</tr>
+<tr>
+<td><code>Ecall</code> / <code>Import</code></td>
+<td><code>RuntimeError::UnsupportedInstruction</code>.</td>
+</tr>
+<tr>
+<td>Any runtime error</td>
+<td><code>state = Faulted(error)</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Additional semantic rules:</p>
+<ul>
+<li><code>jif</code> and <code>jnif</code> test exactly <code>1</code>, not general non-zero. A boolean is the
+literal value <code>1</code> or <code>0</code>.</li>
+<li>Integer <code>add</code>, <code>sub</code>, and <code>mult</code> wrap modulo 2^64. <code>div</code> and <code>mod</code> by zero
+fault. <code>lshift</code> and <code>rshift</code> by 64 or more produce <code>0</code>.</li>
+<li>Float instructions interpret the 64-bit register value as an IEEE-754 <code>f64</code>
+bit pattern.</li>
+<li>Memory accesses are bounds-checked. Local and global allocations are capped
+at 16 MiB (<code>MAX_ALLOC_SIZE</code>). The data stack and call stack are capped at
+<code>0x10000</code> entries.</li>
+<li><code>panic</code> and <code>assert</code> read their message from <code>vi_ram</code> when the message
+parameter is non-zero; an unknown handle produces a placeholder message.</li>
+<li><code>check</code> and <code>pcheck</code> store <code>1</code> when <code>offset &lt; len</code> (one-byte availability),
+not when an eight-byte word would fit.</li>
+</ul>
+<h3 id="134-side-by-side-summary">13.4 Side-by-side summary</h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Scanner language</th>
+<th>Processor language</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td><code>.bdt</code> text</td>
+<td><code>Vec&lt;Instruction&gt;</code>; optionally serialized bytecode</td>
+</tr>
+<tr>
+<td>Alphabet</td>
+<td>Unicode scalar values</td>
+<td>instruction constructors / bytes</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>line</td>
+<td>instruction</td>
+</tr>
+<tr>
+<td>Recognizer</td>
+<td>finite-state lexer plus finite mnemonic dispatch</td>
+<td>typed constructor list; length-framed byte parser</td>
+</tr>
+<tr>
+<td>Chomsky class</td>
+<td>regular (type 3) syntax</td>
+<td>regular instruction stream; length-framed container</td>
+</tr>
+<tr>
+<td>Extension point</td>
+<td><code>:string</code>, <code>:buff</code>, <code>:label</code></td>
+<td>opcode table and <code>param_opcode()</code></td>
+</tr>
+<tr>
+<td>Symbol identity</td>
+<td>FNV-1a hash of a name</td>
+<td>label hash / symbol <code>u64</code></td>
+</tr>
+<tr>
+<td>Label value</td>
+<td>instruction index</td>
+<td>byte offset in the serialized stream</td>
+</tr>
+</tbody>
+</table>
+
+</body>
+</html>

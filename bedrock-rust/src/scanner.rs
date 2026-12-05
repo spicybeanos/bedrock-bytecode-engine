@@ -1,5 +1,4 @@
 use crate::error::BuildError;
-use crate::memory;
 use crate::utils::hash_string_vm;
 use crate::vm::{ GlobalState, InstrParam, Instruction, VM };
 use std::cell::RefCell;
@@ -27,8 +26,8 @@ pub fn construct_from_text(
     id: u64,
     global: Rc<RefCell<GlobalState>>,
     text: &Vec<char>
-) -> Result<(VM, Vec<Instruction>, HashMap<u64, usize>), BuildError> {
-    let mut vm = VM::new(id, global)?;
+) -> Result<(VM, Vec<Instruction>, HashMap<u64, usize>, HashMap<u64, Vec<u8>>), BuildError> {
+    let vm = VM::new(id, global)?;
     let mut instructions = Vec::<Instruction>::new();
     let mut pre_proccess_cmds = Vec::<PreProcesses>::new();
 
@@ -115,9 +114,9 @@ pub fn construct_from_text(
         line_number
     )?;
 
-    let label_indexs = apply_preprocess_cmds(&mut vm, &pre_proccess_cmds)?;
+    let (label_indexs, blobs) = apply_preprocess_cmds(&pre_proccess_cmds)?;
 
-    return Ok((vm, instructions, label_indexs));
+    return Ok((vm, instructions, label_indexs, blobs));
 }
 
 fn preprocess_lines(
@@ -249,21 +248,21 @@ fn parse_preprocess_line(
 }
 
 fn apply_preprocess_cmds(
-    vm: &mut VM,
     pre_proccess_cmds: &Vec<PreProcesses>
-) -> Result<HashMap<u64, usize>, BuildError> {
+) -> Result<(HashMap<u64, usize>, HashMap<u64, Vec<u8>>), BuildError> {
     let mut label_indexs: HashMap<u64, usize> = HashMap::new();
+    let mut blobs: HashMap<u64, Vec<u8>> = HashMap::new();
     for cmd in pre_proccess_cmds {
         match cmd {
             PreProcesses::MemString { name, value, .. } => {
-                vm.vi_ram.insert(hash_string_vm(name), value.as_bytes().to_vec());
+                blobs.insert(hash_string_vm(name), value.as_bytes().to_vec());
             }
             PreProcesses::MemBlob { name, values, line } => {
                 let mut buff = Vec::<u8>::new();
                 for token in values.split_whitespace() {
                     buff.push(parse_blob_number(token).map_err(|err| err.at_line(*line))?);
                 }
-                vm.vi_ram.insert(hash_string_vm(name), buff);
+                blobs.insert(hash_string_vm(name), buff);
             }
             PreProcesses::Label { hash, index } => {
                 label_indexs.insert(*hash, *index);
@@ -271,7 +270,7 @@ fn apply_preprocess_cmds(
         }
     }
 
-    Ok(label_indexs)
+    Ok((label_indexs, blobs))
 }
 
 fn parse_blob_number(token: &str) -> Result<u8, BuildError> {
@@ -1172,7 +1171,7 @@ mod tests {
         let text = source.chars().collect::<Vec<char>>();
         let global = GlobalState::new_shared();
 
-        let (vm, instructions, label_indexs) = match construct_from_text(1, global, &text) {
+        let (_vm, instructions, _label_indexs, blobs) = match construct_from_text(1, global, &text) {
             Ok(v) => v,
             Err(_) => panic!("scanner should parse"),
         };
@@ -1191,8 +1190,10 @@ mod tests {
             _ => panic!("second instruction should be mov with hashed symbol"),
         }
 
+        assert!(_vm.vi_ram.is_empty());
+
         let key = hash_string_vm("s1");
-        let bytes = vm.vi_ram.get(&key).expect("preprocessed string should exist");
+        let bytes = blobs.get(&key).expect("preprocessed string should exist");
         assert_eq!(bytes, b"hello world");
     }
 
@@ -1202,7 +1203,7 @@ mod tests {
         let text = source.chars().collect::<Vec<char>>();
         let global = GlobalState::new_shared();
 
-        let (mut vm, instructions, label_indexs) = construct_from_text(3, global, &text)
+        let (mut vm, instructions, label_indexs, _blobs) = construct_from_text(3, global, &text)
             .expect("scanner should parse");
 
         assert_eq!(instructions.len(), 3);
@@ -1218,7 +1219,7 @@ mod tests {
         let text = source.chars().collect::<Vec<char>>();
         let global = GlobalState::new_shared();
 
-        let (vm, instructions, label_indexs) = match construct_from_text(2, global, &text) {
+        let (_vm, instructions, _label_indexs, blobs) = match construct_from_text(2, global, &text) {
             Ok(v) => v,
             Err(_) => panic!("scanner should parse"),
         };
@@ -1237,8 +1238,10 @@ mod tests {
             _ => panic!("second instruction should be mov with hashed symbol"),
         }
 
+        assert!(_vm.vi_ram.is_empty());
+
         let key = hash_string_vm("b1");
-        let bytes = vm.vi_ram.get(&key).expect("preprocessed blob should exist");
+        let bytes = blobs.get(&key).expect("preprocessed blob should exist");
         assert_eq!(bytes, &vec![0x41, 66, 67]);
     }
 }
